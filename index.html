@@ -590,6 +590,8 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
 #whybars .bar{grid-template-columns:148px minmax(0,1fr) 28px}
 #whybars i{background:var(--accent)}
 
+.step{display:flex;align-items:center;gap:6px}.step b{min-width:30px;text-align:center;font-size:18px}.step button{width:44px;border-radius:12px;background:var(--surface);font-size:22px;font-weight:700}
+
 /* Range slider */
 input[type="range"]{width:100%;accent-color:var(--accent);height:32px;cursor:pointer}
 
@@ -623,6 +625,10 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:32px;cursor:poi
     <div class="top"><h1>Who are you?</h1><button class="snd"></button></div>
     <p id="tally"></p>
   </header>
+  <div id="askback" class="card-panel" style="margin:0 20px 12px;padding:12px 16px" hidden>
+    <b>Did you stop that last scroll?</b>
+    <div class="row" style="display:flex;gap:10px;margin-top:8px"><button class="solid" id="back-yes">Yes, I stopped</button><button class="soft-btn" id="back-no">No</button></div>
+  </div>
   <div id="plan-banner" hidden><small>Today’s commitment</small><span id="plan-text"></span></div>
   <button id="install" class="solid" style="margin:0 20px 12px;background:#2B4A8B" hidden>Install Five cards on this phone</button>
   <button id="first" class="solid" style="margin:0 20px 12px" hidden>Restore my cards from a backup</button>
@@ -787,6 +793,11 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:32px;cursor:poi
   <p id="big"></p>
   <p id="weekmore"></p>
   <div class="stats-grid" id="week-stats"></div>
+  <div class="section-title">Correct today’s count</div>
+  <div class="card-panel" style="margin-top:8px">
+    <div class="switch-row" style="cursor:default"><b>Urges to scroll</b><span class="step"><button id="o-less" aria-label="One fewer urge">−</button><b id="o-n"></b><button id="o-more" aria-label="One more urge">+</button></span></div>
+    <div class="switch-row" style="cursor:default"><b>Stopped</b><span class="step"><button id="s-less" aria-label="One fewer stopped">−</button><b id="s-n"></b><button id="s-more" aria-label="One more stopped">+</button></span></div>
+  </div>
   <div class="section-title">Last 14 days</div>
   <div class="card-panel" style="margin-top:8px">
     <div class="strip14" id="strip14"></div>
@@ -829,6 +840,7 @@ const held={},mem={
 let cards=mem.get('cards2')||[],days=mem.get('days')||{},proofLog=mem.get('proofs')||[];
 let db=null,live=false,voices={},chain=Promise.resolve();
 let L=null,player=null,rec=null,recTick=0,voiceFor=null,edit=null,gone=null,action='',timer=0,msgT=0,busy=false;
+let session=null,hiddenAt=0;
 let activeFilter='all',trying=false;
 
 const pool=()=>cards.length?cards:SPARE;
@@ -867,8 +879,7 @@ window.addEventListener('popstate',()=>{if(view()!=='home')show('home')});
 const newId=p=>p+Date.now().toString(36);
 let dbUp;const dbReady=new Promise(r=>dbUp=r);
 
-const bump=f=>{
-  const k=today();
+const bump=(f,k=today())=>{
   days={...days,[k]:f(days[k]||{})};
   mem.set('days',days);
   chain=chain.then(async()=>{
@@ -913,6 +924,7 @@ function home(){
     b.onclick=()=>MIX[k]?start(k):ask(k);
     return b;
   }));
+  $('askback').hidden=!mem.get('pending');
   $('first').hidden=!live||cards.length>0;
   const todayRec=days[today()]||{};
   const n=todayRec.stopped||0;
@@ -925,17 +937,25 @@ function home(){
   }
 }
 
+const answer=yes=>{
+  const day=mem.get('pending');mem.set('pending',null);session=null;
+  if(yes&&day)bump(d=>{const n=(d.stopped||0)+1;return {...d,stopped:n,opened:Math.max(d.opened||0,n)}},day);
+  home();
+  if(yes)say('Counted. Well done.');
+};
+$('back-yes').onclick=()=>answer(true);$('back-no').onclick=()=>answer(false);
+
 function ask(set){
   $('why').className=set;
   $('whys').replaceChildren(...Object.entries(WHY).map(([k,t])=>{
     const b=el('button','why-btn',t);
-    b.onclick=()=>{bump(d=>({...d,why:{...d.why,[k]:(d.why?.[k]||0)+1}}));start(set)};
+    b.onclick=()=>{bump(d=>({...d,why:{...d.why,[k]:(d.why?.[k]||0)+1}}));start(set,k)};
     return b;
   }));
   show('why');
 }
 
-function start(set){
+function start(set,why){
   const all=shuffle(pool().filter(c=>c.set!=='do'));
   let pick;
   if(MIX[set]){
@@ -1092,7 +1112,12 @@ function start(set){
   run.replaceChildren(...sections);
   show('run');
   run.scrollTop=0;
-  bump(d=>({...d,opened:(d.opened||0)+1}));
+  // Only an urge to scroll counts as one. Morning, Evening and "I chose this" count only if they end in phone down.
+  session={day:today(),urge:!MIX[set]&&why!=='chose'};
+  if(session.urge){
+    bump(d=>({...d,opened:(d.opened||0)+1}));
+    mem.set('pending',session.day); // asked about on the home screen if no ending is tapped
+  }
 }
 
 function ending(set){
@@ -1122,8 +1147,10 @@ function bye(text){
   show('bye');
 }
 function finish(stopped){
+  const was=session||{day:today(),urge:false};
+  session=null;mem.set('pending',null);
   if(stopped){
-    bump(d=>({...d,stopped:(d.stopped||0)+1}));
+    bump(d=>({...d,opened:(d.opened||0)+(was.urge?0:1),stopped:(d.stopped||0)+1}),was.day);
     Sound.finishChime();
     bye(action);
   }else show('home');
@@ -1309,6 +1336,8 @@ function week(){
     lines?'You did lines '+(lines===1?'once.':lines+' times.'):''
   ].filter(Boolean).join(' ');
 
+  $('o-n').textContent=days[today()]?.opened||0;$('s-n').textContent=days[today()]?.stopped||0;
+
   // 4 stat cards
   const streak=calcStreak();
   const stats=[
@@ -1340,6 +1369,16 @@ function week(){
   const from=rows[0].k,pl=proofLog.filter(p=>p.date>=from);
   $('weekproofs').replaceChildren(...(pl.length?pl.map(p=>proofRow(p)):[el('div','item','None this week yet.')]));
 }
+
+const adjust=(field,by)=>{
+  bump(d=>{
+    let o=d.opened||0,s=d.stopped||0;
+    if(field==='s'){s=Math.max(0,s+by);o=Math.max(o,s)}else{o=Math.max(0,o+by);s=Math.min(s,o)}
+    return {...d,opened:o,stopped:s};
+  });
+  week();
+};
+for(const f of['o','s']){$(f+'-less').onclick=()=>adjust(f,-1);$(f+'-more').onclick=()=>adjust(f,1)}
 
 async function remove(col,x,msg){
   if(!db)return say('Your library isn’t connected, so nothing was changed.');
@@ -1527,7 +1566,10 @@ $('trysound').onclick=()=>{trying=!trying;tune()};
 document.addEventListener('click',()=>tune());
 document.addEventListener('visibilitychange',()=>{
   tune();
-  if(!document.hidden&&(view()==='bye'||view()==='home'))show('home');
+  if(document.hidden){hiddenAt=Date.now();return}
+  // After two minutes away, an unfinished session is over: start fresh and ask how it went
+  const stale=Date.now()-hiddenAt>120000&&['run','why'].includes(view());
+  if(stale||view()==='bye'||view()==='home')show('home');
 });
 
 // Boot & DB subscriptions
