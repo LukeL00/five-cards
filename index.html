@@ -57,6 +57,12 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
 .morning{background:linear-gradient(145deg,#FAD2B8 0%,#FBE0C6 55%,#FCEBD5 100%);color:#2C221E}
 .evening{background:linear-gradient(145deg,#4A2B4C 0%,#643B64 55%,#7E4D75 100%);color:#FFFDF9}
 .discipline{background:linear-gradient(145deg,#2C221E 0%,#3E302A 55%,#4C3B34 100%);color:#FFFDF9}
+.success{background:linear-gradient(145deg,#6E4A0E 0%,#825A15 55%,#94691F 100%);color:#FFFDF9}
+.motivation{background:linear-gradient(145deg,#852A54 0%,#9A3764 55%,#AD4674 100%);color:#FFFDF9}
+.confidence{background:linear-gradient(145deg,#3A3878 0%,#4A488E 55%,#5C5AA3 100%);color:#FFFDF9}
+.calm{background:linear-gradient(145deg,#BFDCD5 0%,#D0E7E0 55%,#E0F0EA 100%);color:#2C221E}
+.growth{background:linear-gradient(145deg,#345E32 0%,#416F3D 55%,#4C7C47 100%);color:#FFFDF9}
+.all{background:linear-gradient(145deg,#2C221E 0%,#3E302A 55%,#4C3B34 100%);color:#FFFDF9}
 .do-tag{background:var(--surface);color:var(--ink)}
 
 .solid{
@@ -116,7 +122,7 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
   box-shadow:0 0 0 4px rgba(233,168,76,.28),0 0 10px rgba(233,168,76,.8);
 }
 .card .snd,#why .snd{background:rgba(255,253,249,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-.runner .snd,.morning .snd{background:rgba(44,34,30,.1)}
+.runner .snd,.morning .snd,.calm .snd{background:rgba(44,34,30,.1)}
 
 /* HOME */
 #home{height:100%;display:flex;flex-direction:column;background:radial-gradient(circle at top right,#F6ECDF 0%,var(--paper) 55%)}
@@ -213,7 +219,7 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
   -webkit-backdrop-filter:blur(8px);
 }
 .runner #why .why-btn,.morning #why .why-btn,
-#why.runner .why-btn,#why.morning .why-btn{
+#why.runner .why-btn,#why.calm .why-btn,#why.morning .why-btn{
   background:rgba(44,34,30,.08);
   border-color:rgba(44,34,30,.18);
 }
@@ -265,7 +271,7 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
   font-weight:700;
   background:rgba(255,253,249,.16);
 }
-.runner .top-close,.morning .top-close{background:rgba(44,34,30,.09)}
+.runner .top-close,.morning .top-close,.calm .top-close{background:rgba(44,34,30,.09)}
 .page .top-close{background:var(--surface);color:var(--ink)}
 
 .dots{display:flex;gap:6px;align-items:center}
@@ -295,7 +301,7 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
   -webkit-backdrop-filter:blur(10px);
   max-width:36em;
 }
-.runner .proof-box,.morning .proof-box{
+.runner .proof-box,.morning .proof-box,.calm .proof-box{
   background:rgba(44,34,30,.07);
   border-color:rgba(44,34,30,.14);
 }
@@ -314,7 +320,7 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
   background:rgba(255,253,249,.18);
   border:1px solid rgba(255,253,249,.28);
 }
-.runner .chip-btn,.morning .chip-btn{background:rgba(44,34,30,.09);border-color:rgba(44,34,30,.16)}
+.runner .chip-btn,.morning .chip-btn,.calm .chip-btn{background:rgba(44,34,30,.09);border-color:rgba(44,34,30,.16)}
 
 .inline-proof{
   display:flex;
@@ -360,7 +366,11 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
 
 .end .hold+.hold{margin-top:12px}
 .end .hold.main{background:#FFFDF9;color:var(--ink);border-color:#FFFDF9;box-shadow:var(--shadow-md)}
-.end .swap{align-self:flex-start;margin-bottom:18px}
+.card.end{overflow-y:auto}
+.end .proof-actions{margin-bottom:14px}
+.end .q{font-size:15px;margin-bottom:8px;opacity:.9}
+.end .chip-btn[aria-pressed=true]{background:#FFFDF9;color:var(--ink)}
+.end .chip-btn:disabled:not([aria-pressed=true]){opacity:.45}
 
 /* BYE */
 #bye{
@@ -626,7 +636,7 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:32px;cursor:poi
     <p id="tally"></p>
   </header>
   <div id="askback" class="card-panel" style="margin:0 20px 12px;padding:12px 16px" hidden>
-    <b>Did you stop that last scroll?</b>
+    <b>Did you stop your last scroll?</b>
     <div class="row" style="display:flex;gap:10px;margin-top:8px"><button class="solid" id="back-yes">Yes, I stopped</button><button class="soft-btn" id="back-no">No</button></div>
   </div>
   <div id="plan-banner" hidden><small>Today’s commitment</small><span id="plan-text"></span></div>
@@ -817,13 +827,16 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:32px;cursor:poi
 <script src="store.js?v=4"></script>
 
 <script src="sound.js?v=4"></script>
+<script src="bank.js?v=1"></script>
 
 <script>
 {
 const $=i=>document.getElementById(i);
-const SETS={engineer:'Work',strong:'Strong',runner:'Runner',languages:'Languages',do:'Small actions'};
-const MIX={morning:'Morning',evening:'Evening'};
+const SETS={engineer:'Work',strong:'Strong',runner:'Runner',languages:'Languages',success:'Success',motivation:'Motivation',confidence:'Confidence',calm:'Calm',growth:'Growth',do:'Small actions'};
+const MIX={all:'All affirmations',morning:'Morning',evening:'Evening'};
 const FOUR=['engineer','strong','runner','languages'];
+const ORDER=Object.keys(SETS).filter(k=>k!=='do');
+const bankCards=()=>Object.entries(BANK).flatMap(([set,l])=>l.map((text,i)=>({id:'b-'+set+'-'+(i+1),set,text})));
 const SPARE=[
   ['engineer','I can solve problems I’ve never seen before.'],
   ['strong','I can do hard things and stay calm.'],
@@ -841,14 +854,26 @@ let cards=mem.get('cards2')||[],days=mem.get('days')||{},proofLog=mem.get('proof
 let db=null,live=false,voices={},chain=Promise.resolve();
 let L=null,player=null,rec=null,recTick=0,voiceFor=null,edit=null,gone=null,action='',timer=0,msgT=0,busy=false;
 let session=null,hiddenAt=0;
-let activeFilter='all',trying=false;
+let activeFilter='engineer',trying=false;
 
-const pool=()=>cards.length?cards:SPARE;
+const pool=()=>cards.length?cards:[...SPARE,...bankCards()];
+// Sessions still waiting for a yes or no, oldest first
+const pend=()=>{const p=mem.get('pending');return Array.isArray(p)?p:p?[p]:[]};
 const today=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const VIEWS=['home','why','run','bye','lib','lines','proofs','week'];
 const WHY={bored:'Bored',tired:'Tired',stressed:'Stressed',avoiding:'Avoiding something',chose:'Nothing, I chose this'};
 
+// A card has been held to the end
+const landed=c=>{
+  const seen=mem.get('seen')||[];if(!seen.includes(c.id))mem.set('seen',[...seen,c.id]);
+  if(session?.urge&&!session.counted){
+    session.counted=true;
+    bump(d=>({...d,opened:(d.opened||0)+1}),session.day);
+    mem.set('pending',[...pend(),session.day].slice(-5)); // asked about later if no ending is tapped
+  }
+  document.querySelector('.card.end')?.refresh?.();
+};
 const isStrict=()=>mem.get('strict')!==false; // on by default
 const tune=()=>{
   const want=!!mem.get('sound');
@@ -911,21 +936,21 @@ const say=(t,undo)=>{
 
 function home(){
   const h=new Date().getHours();
-  const keys=[...(h>=4&&h<11?['morning']:h>=17||h<4?['evening']:[]),...FOUR];
+  const keys=['all',...(h>=4&&h<11?['morning']:h>=17||h<4?['evening']:[]),...ORDER];
   const chev='<svg class="band-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
   $('bands').replaceChildren(...keys.map(k=>{
     const b=el('button','band-btn '+k);
     const meta=el('span','band-meta');
     meta.append(el('span','band-title',SETS[k]||MIX[k]));
-    const subText=k==='morning'?'Core headlines for the day':k==='evening'?'Supporting cards to wind down':(pool().filter(c=>c.set===k).length+' cards');
+    const subText=k==='all'?'Five at random from '+pool().filter(c=>c.set!=='do').length:k==='morning'?'Core headlines for the day':k==='evening'?'Supporting cards to wind down':(pool().filter(c=>c.set===k).length+' cards');
     meta.append(el('span','band-sub',subText));
     b.append(meta);
     b.insertAdjacentHTML('beforeend',chev);
     b.onclick=()=>MIX[k]?start(k):ask(k);
     return b;
   }));
-  $('askback').hidden=!mem.get('pending');
-  $('first').hidden=!live||cards.length>0;
+  $('askback').hidden=!pend().length;
+  $('first').hidden=!live||cards.some(c=>c.core);
   const todayRec=days[today()]||{};
   const n=todayRec.stopped||0;
   $('tally').textContent='Five cards, then you’re done. '+(n?n+(n===1?' scroll':' scrolls')+' stopped today.':'');
@@ -938,9 +963,9 @@ function home(){
 }
 
 const answer=yes=>{
-  const day=mem.get('pending');mem.set('pending',null);session=null;
+  const [day,...rest]=pend();mem.set('pending',rest);
   if(yes&&day)bump(d=>{const n=(d.stopped||0)+1;return {...d,stopped:n,opened:Math.max(d.opened||0,n)}},day);
-  home();
+  if(view()==='home')home();
   if(yes)say('Counted. Well done.');
 };
 $('back-yes').onclick=()=>answer(true);$('back-no').onclick=()=>answer(false);
@@ -955,10 +980,17 @@ function ask(set){
   show('why');
 }
 
-function start(set,why){
+function start(set,why,more){
   const all=shuffle(pool().filter(c=>c.set!=='do'));
   let pick;
-  if(MIX[set]){
+  if(set==='all'){
+    // Work through the whole bank before anything repeats, with a mix of sets each time
+    let seen=new Set(mem.get('seen')||[]);
+    if(all.filter(c=>!seen.has(c.id)).length<5){seen=new Set();mem.set('seen',[])}
+    const fresh=all.filter(c=>!seen.has(c.id)),sets=new Set();
+    pick=fresh.filter(c=>!sets.has(c.set)&&sets.add(c.set)).slice(0,5);
+    pick=[...pick,...fresh.filter(c=>!pick.includes(c))].slice(0,5);
+  }else if(MIX[set]){
     const first=FOUR.map(k=>all.find(c=>c.set===k&&!!c.core===(set==='morning'))||all.find(c=>c.set===k)).filter(Boolean);
     pick=[...first,...all.filter(c=>!first.includes(c))].slice(0,5);
   }else{
@@ -982,7 +1014,7 @@ function start(set,why){
       dots.append(dot);
     }
     const snd=el('button','snd');snd.style.marginLeft='auto';snd.onclick=flip;
-    const x=el('button','top-close','Close');x.onclick=()=>show('home');
+    const x=el('button','top-close','Menu');x.onclick=()=>show('home');
     top.append(dots,snd,x);
 
     const sayEl=el('p','say'+(c.text.length>70?' long':''),c.text);
@@ -1053,6 +1085,7 @@ function start(set,why){
         s.classList.replace('holding','held');
         bt.textContent='Swipe up or tap to continue';
         Sound.unlockChime();
+        landed(c);
         try{navigator.vibrate?.(35)}catch{}
         const next=s.nextElementSibling;
         if(next&&next.hidden)next.hidden=false;
@@ -1113,18 +1146,34 @@ function start(set,why){
   show('run');
   run.scrollTop=0;
   // Only an urge to scroll counts as one. Morning, Evening and "I chose this" count only if they end in phone down.
-  session={day:today(),urge:!MIX[set]&&why!=='chose'};
-  if(session.urge){
-    bump(d=>({...d,opened:(d.opened||0)+1}));
-    mem.set('pending',session.day); // asked about on the home screen if no ending is tapped
-  }
+  // It is counted when the first card is held, so opening the app to log a proof isn't an urge
+  if(!more)session={day:today(),urge:(set==='all'||!MIX[set])&&why!=='chose',asked:!!why,counted:false};
+  endSec.refresh();
 }
 
 function ending(set){
   const s=el('section','card end discipline');
   const top=el('div','top');
   const t=el('p','say');
-  const swap=el('button','chip-btn swap','Something else');
+  const swap=el('button','chip-btn','Something else'),five=el('button','chip-btn','Five more cards'),opts=el('div','proof-actions'),ask=el('div');
+  opts.append(swap,five);
+  five.onclick=()=>start('all',null,true);
+  // One question at a time: an unanswered earlier scroll first, then what set this one off
+  s.refresh=()=>{
+    const row=el('div','proof-actions');ask.replaceChildren();
+    if(pend().length>(session?.counted?1:0)){
+      for(const [t,v] of[['Yes, I stopped',true],['No',false]]){const b=el('button','chip-btn',t);b.onclick=()=>{answer(v);s.refresh()};row.append(b)}
+      ask.append(el('p','q','Did you stop your last scroll?'),row);
+    }else if(session?.urge&&!session.asked){
+      for(const [k,t] of Object.entries(WHY)){const b=el('button','chip-btn',t);b.onclick=()=>{
+        const undo=k==='chose'&&session.counted?1:0; // fixed now, because the save runs later
+        session.asked=true;b.setAttribute('aria-pressed','true');for(const o of row.children)o.disabled=true;
+        bump(d=>({...d,why:{...d.why,[k]:(d.why?.[k]||0)+1},opened:Math.max(0,(d.opened||0)-undo)}),session.day);
+        if(k==='chose'){if(session.counted)mem.set('pending',pend().slice(0,-1));session.urge=session.counted=false}
+      };row.append(b)}
+      ask.append(el('p','q','What were you after? (optional)'),row);
+    }
+  };
   const yes=el('button','hold main');yes.append(el('span','','Phone down, doing it'));
   const no=el('button','hold');no.append(el('span','','Carry on to my phone'));
   let list=shuffle(pool().filter(c=>c.set==='do')),i=0;
@@ -1136,7 +1185,7 @@ function ending(set){
   yes.onclick=()=>finish(true);
   no.onclick=()=>finish(false);
   top.append(el('span','','Now one small thing'));
-  s.append(top,t,swap,yes,no);
+  s.append(top,t,opts,ask,yes,no);
   return s;
 }
 
@@ -1147,13 +1196,17 @@ function bye(text){
   show('bye');
 }
 function finish(stopped){
-  const was=session||{day:today(),urge:false};
-  session=null;mem.set('pending',null);
+  const was=session||{day:today()};
+  session=null;if(was.counted)mem.set('pending',pend().slice(0,-1));
   if(stopped){
-    bump(d=>({...d,opened:(d.opened||0)+(was.urge?0:1),stopped:(d.stopped||0)+1}),was.day);
+    bump(d=>({...d,opened:(d.opened||0)+(was.counted?0:1),stopped:(d.stopped||0)+1}),was.day);
     Sound.finishChime();
     bye(action);
-  }else show('home');
+  }else{
+    // Left without holding a card but tapped Carry on: still an urge that wasn't stopped
+    if(was.urge&&!was.counted)bump(d=>({...d,opened:(d.opened||0)+1}),was.day);
+    show('home');
+  }
 }
 
 // Voice: short clips on ANY affirmation card with live 10s countdown
@@ -1199,7 +1252,7 @@ $('voicefile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&vo
 
 // Do lines
 const norm=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-const lineCards=()=>pool().filter(c=>c.set!=='do').sort((a,b)=>(!!b.core-!!a.core)||FOUR.indexOf(a.set)-FOUR.indexOf(b.set));
+const lineCards=()=>pool().filter(c=>c.set!=='do').sort((a,b)=>(!!b.core-!!a.core)||ORDER.indexOf(a.set)-ORDER.indexOf(b.set));
 const gaps=t=>{
   const w=t.split(' '),n=Math.max(1,Math.round(w.length/3));
   const hide=new Set(shuffle(w.map((_,i)=>i).filter(i=>norm(w[i]).length>2)).slice(0,n));
@@ -1209,7 +1262,7 @@ function openLines(forceId){
   const all=lineCards();
   if(!all.length){openLib();return say('Add a card first, then do lines with it.')}
   const pickEl=$('l-pick');
-  pickEl.replaceChildren(...FOUR.map(k=>{
+  pickEl.replaceChildren(...ORDER.map(k=>{
     const grp=el('optgroup');grp.label=SETS[k];
     all.filter(c=>c.set===k).forEach(c=>{const o=el('option','',c.text);o.value=c.id;grp.append(o)});
     return grp;
@@ -1514,9 +1567,9 @@ $('form').onsubmit=async e=>{
   if($('f-core').checked&&c.set!=='do')c.core=true;
   busy=true;
   try{
-    const was=edit;
+    const was=edit;activeFilter=c.set;
     await db.doc('cards/'+(edit||'c'+Date.now().toString(36))).set(c);
-    fill();say(was?'Changes saved':'Card added');
+    fill();renderFilters();list();say(was?'Changes saved':'Card added');
   }catch{say('Couldn’t save. Your words are still here.')}
   busy=false;
 };
@@ -1526,7 +1579,7 @@ $('undo').onclick=async()=>{
   try{await db.doc(col+'/'+id).set(c);gone=null;say('Restored')}
   catch{say('Couldn’t restore that.',true)}
 };
-$('p-set').append(...FOUR.map(k=>{const o=el('option','',SETS[k]);o.value=k;return o}));
+$('p-set').append(...ORDER.map(k=>{const o=el('option','',SETS[k]);o.value=k;return o}));
 
 // Navigation & controls
 $('openlib').onclick=openLib;
@@ -1568,16 +1621,23 @@ document.addEventListener('visibilitychange',()=>{
   tune();
   if(document.hidden){hiddenAt=Date.now();return}
   // After two minutes away, an unfinished session is over: start fresh and ask how it went
-  const stale=Date.now()-hiddenAt>120000&&['run','why'].includes(view());
-  if(stale||view()==='bye'||view()==='home')show('home');
+  const away=Date.now()-hiddenAt,v=view(),draft=['l-text','p-text','f-text'].some(i=>$(i).value.trim());
+  if(v==='bye'?away>5000:v==='home'?away>30000:away>120000&&!draft&&!rec)launch();
+  else if(v==='bye')show('home');
 });
 
-// Boot & DB subscriptions
+// Boot: straight into the bank once the saved cards are ready
+let launched=false;
+const launch=()=>{launched=true;document.body.style.visibility='';start('all')};
+const first=()=>{if(!launched)launch()};
+document.body.style.visibility='hidden';
 show('home');
+setTimeout(first,2000);
 (async()=>{
   try{db=await window.claude?.use?.('db')||null}catch{}
   dbUp(db);
-  if(!db)return say('This browser isn’t letting the app save. Check you’re not in a private tab.');
+  if(!db){first();return say('This browser isn’t letting the app save. Check you’re not in a private tab.')}
+
 
   db.collection('settings').onSnapshot(q=>{
     const names=q.docs.find(d=>d.id==='names')?.data()||{};
@@ -1618,6 +1678,16 @@ show('home');
     if(view()==='home')home();
     if(view()==='week')week();
   },()=>{});
+
+  // Add the bank once. After that every line is an ordinary card, so edits and deletions stick.
+  try{
+    const mark=await db.doc('settings/bank').get();
+    if(!mark.exists){
+      const have=new Set(cards.map(c=>norm(c.text)));
+      await db.load({...Object.fromEntries(bankCards().filter(c=>!have.has(norm(c.text))).map(({id,...c})=>['cards/'+id,c])),'settings/bank':{v:1}});
+    }
+  }catch{say('Couldn’t add the new affirmations. They’ll be tried again next time.')}
+  first();
 })();
 }
 </script>
