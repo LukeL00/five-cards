@@ -160,7 +160,7 @@ const $=i=>document.getElementById(i);
 const SETS={engineer:'Work',strong:'Strong',runner:'Runner',languages:'Languages',do:'Small actions'},MIX={morning:'Morning',evening:'Evening'},FOUR=['engineer','strong','runner','languages'];
 // Used only until the saved library loads, or if it can't be reached
 const SPARE=[['engineer','I can solve problems I’ve never seen before.'],['strong','I can do hard things and stay calm.'],['runner','I get out of the door.'],['languages','I get better every time I speak.'],['do','Take ten slow breaths']].map(([set,text],i)=>({id:'spare'+i,set,text,core:set!=='do'}));
-const mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+const held={},mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return held[k]??null}},set(k,v){held[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
 let cards=mem.get('cards2')||[],days=mem.get('days')||{},db=null,live=false,proofLog=mem.get('proofs')||[],voices={},chain=Promise.resolve(),L=null,player=null,rec=null,voiceFor=null,edit=null,gone=null,action='',timer=0,msgT=0,busy=false;
 const pool=()=>cards.length?cards:SPARE;
 const today=(d=new Date())=>{return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
