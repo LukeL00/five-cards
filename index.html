@@ -37,7 +37,7 @@ h1,h2,p{margin:0}h1{font-size:34px;line-height:1.05}
 #home footer button{font-size:16px;text-decoration:underline;text-underline-offset:4px;padding:0}
 </style>
 <main id="home">
-  <header><h1>Who are you?</h1><p id="tally"></p></header>
+  <header><div class="top"><h1>Who are you?</h1><button class="snd"></button></div><p id="tally"></p></header>
   <button id="first" class="solid" style="margin:0 20px 16px" hidden>Restore my cards from a backup</button>
   <div id="bands"></div>
   <footer><button id="openlines">Do lines</button><button id="openproofs">Proofs</button><button id="openweek">My week</button><button id="openlib">My cards</button></footer>
@@ -95,6 +95,10 @@ h1,h2,p{margin:0}h1{font-size:34px;line-height:1.05}
     <div class="row"><button class="solid" id="save">Add card</button><button type="button" id="cancel" hidden>Cancel</button></div>
   </form>
   <div id="list"></div>
+  <h2 class="do">Sound</h2>
+  <label style="margin-block:10px" for="vol">Volume. Use headphones to hear the beat.</label>
+  <input type="range" id="vol" min="0.1" max="1" step="0.05" style="padding:0;accent-color:#17202a">
+  <div class="row"><button type="button" class="link" id="trysound">Play for ten seconds</button></div>
   <h2 class="do">Backup</h2>
   <p style="margin-block:10px" id="lastbackup"></p>
   <div class="row"><button class="solid" id="backup">Save backup</button><button class="link" id="restore">Restore backup</button></div>
@@ -112,7 +116,7 @@ h1,h2,p{margin:0}h1{font-size:34px;line-height:1.05}
 .link{text-decoration:underline;text-underline-offset:4px;padding:0}
 </style>
 <main id="lines" class="page" hidden>
-  <div class="top"><h1>Do lines</h1><button id="closelines">Close</button></div>
+  <div class="top"><h1>Do lines</h1><button class="snd" style="margin-left:auto"></button><button id="closelines">Close</button></div>
   <label id="pickline">Statement<select id="l-pick"></select></label>
   <form id="sheet" style="display:block;background:none;padding:0">
     <p class="step" id="stepno"></p><p id="prompt"></p>
@@ -148,6 +152,7 @@ h1,h2,p{margin:0}h1{font-size:34px;line-height:1.05}
 <div id="msg" role="status" hidden><span></span><button id="undo">Undo</button></div>
 
 <script src="store.js"></script>
+<script src="sound.js"></script>
 <script>
 {
 const $=i=>document.getElementById(i);
@@ -160,7 +165,12 @@ const pool=()=>cards.length?cards:SPARE;
 const today=(d=new Date())=>{return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
 const VIEWS=['home','why','run','bye','lib','lines','proofs','week'],WHY={bored:'Bored',tired:'Tired',stressed:'Stressed',avoiding:'Avoiding something',chose:'Nothing, I chose this'};
-const show=v=>{player?.pause();clearTimeout(timer);for(const i of VIEWS)$(i).hidden=i!==v;if(v==='home'){home();if(history.state==='in')history.back()}else if(history.state!=='in')history.pushState('in','')};
+// The sound follows the session: off on the closing screen, while recording and when the app is out of sight
+let trying=false;
+const tune=()=>{const want=!!mem.get('sound');for(const b of document.querySelectorAll('.snd')){b.textContent=want?'Sound on':'Sound off';b.setAttribute('aria-pressed',want)}
+  Sound.set(!document.hidden&&!rec&&!!navigator.userActivation?.hasBeenActive&&(trying||(want&&['home','why','run','lines'].includes(view()))));Sound.wake()};
+const flip=()=>{mem.set('sound',!mem.get('sound'));tune()};
+const show=v=>{trying=false;player?.pause();Sound.duck(false);clearTimeout(timer);for(const i of VIEWS)$(i).hidden=i!==v;if(v==='home'){home();if(history.state==='in')history.back()}else if(history.state!=='in')history.pushState('in','');tune()};
 window.addEventListener('popstate',()=>{if(view()!=='home')show('home')});
 const view=()=>VIEWS.find(i=>!$(i).hidden);
 const newId=p=>p+Date.now().toString(36);
@@ -195,9 +205,9 @@ function start(set){
   if(!pick.length){openLib();if(SETS[set])$('f-set').value=set;proofs();say('No cards here yet. Add your first.');return}
   const run=$('run');
   run.replaceChildren(...pick.map((c,i)=>{
-    const s=el('section','card '+c.set),top=el('div','top'),x=el('button','','Close'),b=el('button','hold','Say it aloud and hold');
+    const s=el('section','card '+c.set),top=el('div','top'),x=el('button','','Close'),snd=el('button','snd'),b=el('button','hold','Say it aloud and hold');snd.style.marginLeft='auto';snd.onclick=flip;
     x.onclick=()=>show('home');
-    top.append(el('span','',(i+1)+' of '+pick.length),x);
+    top.append(el('span','',(i+1)+' of '+pick.length),snd,x);
     s.append(el('div','fill'),top,el('p','say'+(c.text.length>70?' long':''),c.text));
     const back=backing(c);if(back)s.append(el('p','proof',back));
     let hear=null;if(voices[c.id]){hear=el('button','hear','Hear my voice');hear.onclick=()=>play(c.id);s.append(hear)}
@@ -205,7 +215,7 @@ function start(set){
     const go=()=>{if(s.classList.contains('held')||s.classList.contains('holding'))return;s.classList.add('holding');b.textContent='Keep holding';clearTimeout(timer);
       timer=setTimeout(()=>{s.classList.replace('holding','held');b.textContent='Swipe up';try{navigator.vibrate?.(30)}catch{}},3000)};
     const stop=()=>{if(!s.classList.contains('holding'))return;clearTimeout(timer);s.classList.remove('holding');b.textContent='Say it aloud and hold'};
-    s.onpointerdown=e=>{if(!x.contains(e.target)&&!hear?.contains(e.target))go()};
+    s.onpointerdown=e=>{if(!x.contains(e.target)&&!snd.contains(e.target)&&!hear?.contains(e.target))go()};
     s.onpointerup=s.onpointercancel=s.onpointerleave=stop;
     s.oncontextmenu=e=>e.preventDefault();
     let ready=false;
@@ -234,7 +244,7 @@ function finish(stopped){
 }
 
 // Voice: short clips kept with the cards
-function play(id){player?.pause();player=new Audio(voices[id]);player.play().catch(()=>say('Couldn’t play that recording.'))}
+function play(id){player?.pause();player=new Audio(voices[id]);Sound.duck(true);player.onended=()=>Sound.duck(false);player.play().catch(()=>say('Couldn’t play that recording.'))}
 async function saveVoice(id,blob){
   if(blob.size>200000)return say('That recording is too long. Keep it under about ten seconds.');
   const src=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(blob)});
@@ -249,7 +259,7 @@ async function record(id,b){
   const bits=[],stop=setTimeout(()=>rec?.stop(),10000);
   rec.ondataavailable=e=>bits.push(e.data);
   rec.onstop=()=>{clearTimeout(stop);stream.getTracks().forEach(t=>t.stop());const type=rec.mimeType;rec=null;b.textContent='Record';saveVoice(id,new Blob(bits,{type}))};
-  rec.start();b.textContent='Stop recording';
+  rec.start();b.textContent='Stop recording';tune();
 }
 $('voicefile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&voiceFor)saveVoice(voiceFor,f)};
 
@@ -346,7 +356,11 @@ $('undo').onclick=async()=>{if(!gone||!db)return;const {col,x:{id,...c}}=gone;tr
 $('p-set').append(...FOUR.map(k=>{const o=el('option','',SETS[k]);o.value=k;return o}));
 $('openlib').onclick=openLib;$('openlines').onclick=()=>openLines();$('openproofs').onclick=()=>{show('proofs');proofsList()};$('openweek').onclick=()=>{show('week');week()};
 for(const i of['closelib','closelines','closeproofs','closeweek','closewhy','again'])$(i).onclick=()=>show('home');
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&(view()==='bye'||view()==='home'))show('home')});
+for(const b of document.querySelectorAll('.snd'))b.onclick=flip;
+$('vol').value=mem.get('volume')||.6;Sound.volume(+$('vol').value);$('vol').oninput=e=>{mem.set('volume',+e.target.value);Sound.volume(+e.target.value)};
+$('trysound').onclick=()=>{trying=true;tune();setTimeout(()=>{trying=false;tune()},10000)};
+document.addEventListener('click',()=>tune());
+document.addEventListener('visibilitychange',()=>{tune();if(!document.hidden&&(view()==='bye'||view()==='home'))show('home')});
 
 const hot=window.claude?.hot;
 const boot=s=>{show('home');if(!s)return;
