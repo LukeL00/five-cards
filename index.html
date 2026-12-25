@@ -38,6 +38,7 @@ h1,h2,p{margin:0}h1{font-size:34px;line-height:1.05}
 </style>
 <main id="home">
   <header><div class="top"><h1>Who are you?</h1><button class="snd"></button></div><p id="tally"></p></header>
+  <button id="install" class="solid" style="margin:0 20px 16px;background:#2347a5" hidden>Install Five cards on this phone</button>
   <button id="first" class="solid" style="margin:0 20px 16px" hidden>Restore my cards from a backup</button>
   <div id="bands"></div>
   <footer><button id="openlines">Do lines</button><button id="openproofs">Proofs</button><button id="openweek">My week</button><button id="openlib">My cards</button></footer>
@@ -356,6 +357,11 @@ $('undo').onclick=async()=>{if(!gone||!db)return;const {col,x:{id,...c}}=gone;tr
 $('p-set').append(...FOUR.map(k=>{const o=el('option','',SETS[k]);o.value=k;return o}));
 $('openlib').onclick=openLib;$('openlines').onclick=()=>openLines();$('openproofs').onclick=()=>{show('proofs');proofsList()};$('openweek').onclick=()=>{show('week');week()};
 for(const i of['closelib','closelines','closeproofs','closeweek','closewhy','again'])$(i).onclick=()=>show('home');
+// Chrome offers this only in the browser, when the app isn't installed yet
+let offer=null;
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;$('install').hidden=false});
+window.addEventListener('appinstalled',()=>{offer=null;$('install').hidden=true;say('Installed. Look for Five cards with your other apps.')});
+$('install').onclick=async()=>{if(!offer)return;const o=offer;offer=null;$('install').hidden=true;await o.prompt()};
 for(const b of document.querySelectorAll('.snd'))b.onclick=flip;
 $('vol').value=mem.get('volume')||.6;Sound.volume(+$('vol').value);$('vol').oninput=e=>{mem.set('volume',+e.target.value);Sound.volume(+e.target.value)};
 $('trysound').onclick=()=>{trying=true;tune();setTimeout(()=>{trying=false;tune()},10000)};
