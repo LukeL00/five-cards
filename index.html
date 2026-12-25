@@ -1,9 +1,11 @@
 <!DOCTYPE html>
 <html lang="en-GB"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Five cards</title>
 <meta name="description" content="Five affirmations in place of a scroll.">
-<meta name="theme-color" content="#17202a">
+<meta name="theme-color" content="#FAF6F0">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
@@ -12,391 +14,1567 @@
 @font-face{font-family:Gabarito;font-weight:700;font-display:swap;src:url(fonts/gabarito-700.woff2)}
 @font-face{font-family:Gabarito;font-weight:500;font-display:swap;src:url(fonts/gabarito-ext-500.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
 @font-face{font-family:Gabarito;font-weight:700;font-display:swap;src:url(fonts/gabarito-ext-700.woff2);unicode-range:U+0100-02BA,U+1E00-1E9F,U+1EF2-1EFF}
-:root{color-scheme:light;--ink:#17202a;--paper:#fff}
-*{box-sizing:border-box;min-width:0}
+:root{
+  color-scheme:light;
+  --paper:#FAF6F0;
+  --card-bg:#FFFDF9;
+  --surface:#F2EAE0;
+  --surface-2:#E8DDD0;
+  --ink:#2C221E;
+  --muted:#78675E;
+  --line:#E6DCD0;
+  --accent:#D96B43;
+  --accent-deep:#B8512D;
+  --gold:#E9A84C;
+  --pine:#1F5F63;
+  --shadow-sm:0 2px 8px rgba(44,34,30,.06);
+  --shadow-md:0 8px 24px rgba(44,34,30,.09);
+  --radius:20px;
+}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--paper);color:var(--ink);font:500 17px/1.45 Gabarito,system-ui,sans-serif;overflow:hidden}
+body{
+  margin:0;
+  background:var(--paper);
+  color:var(--ink);
+  font:500 17px/1.45 Gabarito,system-ui,-apple-system,sans-serif;
+  overflow:hidden;
+  -webkit-font-smoothing:antialiased;
+}
 button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;min-height:44px;border:0;background:none}
-:focus-visible{outline:3px solid currentColor;outline-offset:-5px}
+button{cursor:pointer;min-height:44px;border:0;background:none;transition:transform .12s ease,opacity .15s ease,background-color .2s ease}
+button:active{transform:scale(.98)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 [hidden]{display:none!important}
-h1,h2,p{margin:0}h1{font-size:34px;line-height:1.05}
-.engineer{background:#125b6b;color:#fff}.runner{background:#ffc93c;color:#17202a}.strong{background:#f0603a;color:#17202a}.languages{background:#2347a5;color:#fff}
-.discipline{background:#17202a;color:#fff}.morning{background:#ffd8c9;color:#17202a}.evening{background:#5a2f5e;color:#fff}
-.solid{background:var(--ink);color:#fff;border-radius:12px;padding:10px 20px}
+h1,h2,h3,p{margin:0}
+h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
+
+/* Warm sun-baked gradients for identity sets */
+.engineer{background:linear-gradient(145deg,#185862 0%,#1F6E73 55%,#2B7E7A 100%);color:#FFFDF9}
+.strong{background:linear-gradient(145deg,#B0402A 0%,#C24A2F 55%,#CC5334 100%);color:#FFFDF9}
+.runner{background:linear-gradient(145deg,#E79D33 0%,#F4B749 58%,#F9CE6C 100%);color:#2C221E}
+.languages{background:linear-gradient(145deg,#2B4A8B 0%,#3B5FA8 55%,#4F74BE 100%);color:#FFFDF9}
+.morning{background:linear-gradient(145deg,#FAD2B8 0%,#FBE0C6 55%,#FCEBD5 100%);color:#2C221E}
+.evening{background:linear-gradient(145deg,#4A2B4C 0%,#643B64 55%,#7E4D75 100%);color:#FFFDF9}
+.discipline{background:linear-gradient(145deg,#2C221E 0%,#3E302A 55%,#4C3B34 100%);color:#FFFDF9}
+.do-tag{background:var(--surface);color:var(--ink)}
+
+.solid{
+  background:var(--ink);
+  color:#FFFDF9;
+  border-radius:14px;
+  padding:11px 20px;
+  font-weight:700;
+  box-shadow:var(--shadow-sm);
+}
+.solid:hover{opacity:.94}
+.soft-btn{
+  background:var(--surface);
+  color:var(--ink);
+  border-radius:14px;
+  padding:10px 16px;
+  font-weight:700;
+}
+.pill-btn{
+  background:var(--card-bg);
+  color:var(--ink);
+  border:1px solid var(--line);
+  border-radius:999px;
+  padding:6px 14px;
+  min-height:38px;
+  font-size:14px;
+  font-weight:700;
+  box-shadow:var(--shadow-sm);
+}
+.link{text-decoration:underline;text-underline-offset:4px;padding:0;color:var(--muted);font-weight:600}
+
+/* Sound pill toggle with glowing dot */
+.snd{
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+  padding:6px 14px;
+  min-height:38px;
+  border-radius:999px;
+  font-size:14px;
+  font-weight:700;
+  background:rgba(44,34,30,.08);
+  color:inherit;
+}
+.snd::before{
+  content:'';
+  width:8px;
+  height:8px;
+  border-radius:50%;
+  background:currentColor;
+  opacity:.38;
+  transition:opacity .2s,box-shadow .2s,background-color .2s;
+}
+.snd[aria-pressed="true"]::before{
+  background:#E9A84C;
+  opacity:1;
+  box-shadow:0 0 0 4px rgba(233,168,76,.28),0 0 10px rgba(233,168,76,.8);
+}
+.card .snd,#why .snd{background:rgba(255,253,249,.18);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.runner .snd,.morning .snd{background:rgba(44,34,30,.1)}
+
+/* HOME */
+#home{height:100%;display:flex;flex-direction:column;background:radial-gradient(circle at top right,#F6ECDF 0%,var(--paper) 55%)}
+#home header{padding:max(20px,env(safe-area-inset-top)) 20px 14px}
+#home header .top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+#tally{margin-top:6px;font-size:15px;color:var(--muted)}
+#plan-banner{
+  margin:0 20px 12px;
+  padding:12px 16px;
+  background:var(--card-bg);
+  border:1px solid var(--line);
+  border-left:4px solid var(--accent);
+  border-radius:14px;
+  box-shadow:var(--shadow-sm);
+  font-size:15px;
+}
+#plan-banner small{display:block;font-size:12px;text-transform:uppercase;letter-spacing:.06em;color:var(--accent-deep);font-weight:700;margin-bottom:2px}
+#bands{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  gap:12px;
+  padding:4px 20px 18px;
+  overflow:auto;
+}
+.band-btn{
+  position:relative;
+  flex:1 0 82px;
+  min-height:82px;
+  border-radius:var(--radius);
+  padding:16px 20px;
+  text-align:left;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:12px;
+  box-shadow:var(--shadow-md);
+  overflow:hidden;
+}
+.band-btn::after{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at 12% 10%,rgba(255,255,255,.22),transparent 52%);
+  pointer-events:none;
+}
+.band-meta{display:flex;flex-direction:column;gap:2px;position:relative;z-index:1}
+.band-title{font-size:clamp(24px,6.8vw,34px);font-weight:700;line-height:1.05;letter-spacing:-.015em}
+.band-sub{font-size:14px;opacity:.95;font-weight:500}
+.band-chev{width:22px;height:22px;opacity:.75;flex-shrink:0;position:relative;z-index:1}
+
+/* Frosted ivory bottom dock */
+#home footer{
+  display:grid;
+  grid-template-columns:repeat(4,1fr);
+  gap:4px;
+  padding:8px 12px max(10px,env(safe-area-inset-bottom));
+  background:rgba(255,253,249,.86);
+  backdrop-filter:blur(14px);
+  -webkit-backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);
+}
+#home footer button{
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  min-height:52px;
+  border-radius:14px;
+  font-size:12px;
+  font-weight:700;
+  color:var(--muted);
+  padding:6px 4px;
+}
+#home footer button:hover{background:var(--surface);color:var(--ink)}
+#home footer svg{width:21px;height:21px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+
+/* WHY PROMPT */
+#why{height:100%;display:flex;flex-direction:column;padding:max(20px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));position:relative;overflow:hidden}
+#why::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 15% 12%,rgba(255,255,255,.22),transparent 55%);pointer-events:none}
+#why>*{position:relative;z-index:1}
+#why h2{font-size:clamp(32px,9.5vw,54px);line-height:1.05;letter-spacing:-.02em;margin:auto 0 24px}
+#whys{display:grid;gap:10px}
+#why .why-btn{
+  text-align:left;
+  padding:15px 18px;
+  border-radius:16px;
+  font-weight:700;
+  font-size:18px;
+  background:rgba(255,253,249,.16);
+  border:1.5px solid rgba(255,253,249,.32);
+  backdrop-filter:blur(8px);
+  -webkit-backdrop-filter:blur(8px);
+}
+.runner #why .why-btn,.morning #why .why-btn,
+#why.runner .why-btn,#why.morning .why-btn{
+  background:rgba(44,34,30,.08);
+  border-color:rgba(44,34,30,.18);
+}
+
+/* RUN DECK */
+#run{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
+#run::-webkit-scrollbar{display:none}
+.card{
+  height:100%;
+  scroll-snap-align:start;
+  scroll-snap-stop:always;
+  position:relative;
+  overflow:hidden;
+  display:flex;
+  flex-direction:column;
+  padding:max(20px,env(safe-area-inset-top)) 24px max(28px,env(safe-area-inset-bottom));
+  touch-action:pan-y;
+  user-select:none;
+  -webkit-user-select:none;
+  -webkit-touch-callout:none;
+}
+.card::before{
+  content:'';
+  position:absolute;
+  inset:0;
+  background:radial-gradient(circle at 12% 10%,rgba(255,255,255,.22),transparent 54%);
+  pointer-events:none;
+}
+.card>*{position:relative;z-index:1}
+.card .fill{
+  position:absolute;
+  inset:0;
+  background:currentColor;
+  opacity:.14;
+  transform:scaleY(0);
+  transform-origin:bottom;
+  transition:transform .28s ease-out;
+  z-index:0;
+  pointer-events:none;
+}
+.card.holding .fill{transform:scaleY(1);transition:transform 3s linear}
+.card.held .fill{transform:scaleY(1)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.top-close{
+  padding:6px 12px;
+  min-height:38px;
+  border-radius:999px;
+  font-size:14px;
+  font-weight:700;
+  background:rgba(255,253,249,.16);
+}
+.runner .top-close,.morning .top-close{background:rgba(44,34,30,.09)}
+.page .top-close{background:var(--surface);color:var(--ink)}
+
+.dots{display:flex;gap:6px;align-items:center}
+.dots i{width:7px;height:7px;border-radius:999px;background:currentColor;opacity:.32;transition:width .25s,opacity .25s}
+.dots i.on{width:20px;opacity:1}
+.dots i.done{opacity:.75}
+
+.say{
+  margin:auto 0;
+  font-size:clamp(32px,9.6vw,56px);
+  font-weight:700;
+  line-height:1.1;
+  letter-spacing:-.02em;
+  overflow-wrap:break-word;
+  max-width:16em;
+}
+.say.long{font-size:clamp(24px,7.2vw,40px)}
+
+/* Translucent glass proof callout */
+.proof-box{
+  margin-bottom:16px;
+  padding:14px 16px;
+  border-radius:16px;
+  background:rgba(255,253,249,.16);
+  border:1px solid rgba(255,253,249,.26);
+  backdrop-filter:blur(10px);
+  -webkit-backdrop-filter:blur(10px);
+  max-width:36em;
+}
+.runner .proof-box,.morning .proof-box{
+  background:rgba(44,34,30,.07);
+  border-color:rgba(44,34,30,.14);
+}
+.proof-label{font-size:12px;text-transform:uppercase;letter-spacing:.07em;opacity:.78;font-weight:700;margin-bottom:3px}
+.proof-text{font-size:16px;line-height:1.38}
+.proof-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-bottom:16px}
+.chip-btn{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  padding:8px 14px;
+  min-height:40px;
+  border-radius:999px;
+  font-size:14px;
+  font-weight:700;
+  background:rgba(255,253,249,.18);
+  border:1px solid rgba(255,253,249,.28);
+}
+.runner .chip-btn,.morning .chip-btn{background:rgba(44,34,30,.09);border-color:rgba(44,34,30,.16)}
+
+.inline-proof{
+  display:flex;
+  gap:8px;
+  margin-bottom:14px;
+  background:rgba(255,253,249,.95);
+  color:var(--ink);
+  padding:8px;
+  border-radius:14px;
+  box-shadow:var(--shadow-md);
+}
+.inline-proof input{flex:1;border:0;background:transparent;padding:6px 8px;font-size:16px;min-height:40px}
+.inline-proof button{background:var(--ink);color:#FFFDF9;border-radius:10px;padding:0 14px;min-height:40px;font-size:14px;font-weight:700}
+
+/* Hold button with built-in progress bar */
+.hold{
+  position:relative;
+  overflow:hidden;
+  align-self:stretch;
+  border:2px solid currentColor;
+  border-radius:16px;
+  min-height:62px;
+  font-weight:700;
+  font-size:18px;
+  touch-action:none;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+}
+.hold .bar-fill{
+  position:absolute;
+  inset:0;
+  background:currentColor;
+  opacity:.2;
+  transform:scaleX(0);
+  transform-origin:left;
+  transition:transform .2s ease-out;
+  pointer-events:none;
+}
+.card.holding .hold .bar-fill{transform:scaleX(1);transition:transform 3s linear}
+.card.held .hold .bar-fill{transform:scaleX(1);opacity:.26}
+.hold span{position:relative;z-index:1}
+
+.end .hold+.hold{margin-top:12px}
+.end .hold.main{background:#FFFDF9;color:var(--ink);border-color:#FFFDF9;box-shadow:var(--shadow-md)}
+.end .swap{align-self:flex-start;margin-bottom:18px}
+
+/* BYE */
+#bye{
+  height:100%;
+  display:flex;
+  flex-direction:column;
+  justify-content:center;
+  padding:28px;
+  position:relative;
+  overflow:hidden;
+}
+#bye::before{content:'';position:absolute;inset:0;background:radial-gradient(circle at 20% 15%,rgba(233,168,76,.18),transparent 55%);pointer-events:none}
+#bye>*{position:relative;z-index:1}
+#bye h2{font-size:clamp(42px,13vw,78px);line-height:1.02;letter-spacing:-.025em}
+#bye p{margin-top:18px;font-size:20px;opacity:.92;max-width:26em}
+#bye #byecount{font-size:16px;opacity:.74;margin-top:12px}
+#bye button{align-self:flex-start;margin-top:34px;background:rgba(255,253,249,.16);color:#FFFDF9;padding:10px 18px;border-radius:999px;font-weight:700}
+
+/* INNER PAGES */
+.page{height:100%;overflow:auto;padding:max(18px,env(safe-area-inset-top)) 20px max(54px,env(safe-area-inset-bottom));background:var(--paper)}
+.page>*{max-width:680px;margin-inline:auto}
+.card-panel{
+  background:var(--card-bg);
+  border:1px solid var(--line);
+  border-radius:var(--radius);
+  padding:18px;
+  box-shadow:var(--shadow-sm);
+  margin-block:16px 24px;
+}
+.page form.card-panel{display:grid;gap:14px}
+.page label.field{display:grid;gap:6px;font-size:14px;font-weight:700;color:var(--muted)}
+.page input[type="text"],.page input:not([type]),.page select,.page textarea{
+  width:100%;
+  border:1.5px solid var(--line);
+  border-radius:12px;
+  background:var(--paper);
+  color:var(--ink);
+  padding:11px 13px;
+  font-size:16px;
+  font-weight:500;
+  min-height:46px;
+}
+.page input:focus,.page select:focus,.page textarea:focus{border-color:var(--accent);background:#FFFDF9;outline:none}
+.page .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+
+/* iOS-style warm toggle switches */
+.switch-row{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:14px;
+  padding:10px 0;
+  border-bottom:1px solid var(--line);
+  cursor:pointer;
+}
+.switch-row:last-child{border-bottom:0}
+.switch-copy{display:flex;flex-direction:column;gap:2px}
+.switch-copy b{font-size:16px;color:var(--ink)}
+.switch-copy small{font-size:13px;color:var(--muted);font-weight:500}
+.toggle{
+  appearance:none;
+  -webkit-appearance:none;
+  width:50px;
+  height:30px;
+  border-radius:999px;
+  background:var(--surface-2);
+  position:relative;
+  flex-shrink:0;
+  cursor:pointer;
+  transition:background-color .2s ease;
+  border:0;
+}
+.toggle::after{
+  content:'';
+  position:absolute;
+  top:3px;
+  left:3px;
+  width:24px;
+  height:24px;
+  border-radius:50%;
+  background:#FFFDF9;
+  box-shadow:0 2px 5px rgba(44,34,30,.2);
+  transition:transform .2s ease;
+}
+.toggle:checked{background:var(--accent)}
+.toggle:checked::after{transform:translateX(20px)}
+
+.section-title{
+  font-size:13px;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:var(--muted);
+  font-weight:700;
+  margin:26px 0 10px;
+}
+.set-header{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  font-size:18px;
+  font-weight:700;
+  border-radius:14px;
+  padding:10px 16px;
+  margin-top:20px;
+}
+.group-list{
+  background:var(--card-bg);
+  border:1px solid var(--line);
+  border-radius:16px;
+  margin-top:8px;
+  overflow:hidden;
+  box-shadow:var(--shadow-sm);
+}
+.item{
+  display:flex;
+  gap:10px;
+  align-items:flex-start;
+  padding:12px 14px;
+  border-bottom:1px solid var(--line);
+}
+.item:last-child{border-bottom:0}
+.item-main{flex:1;overflow-wrap:anywhere}
+.item-main small{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.badge{
+  display:inline-block;
+  font-size:11px;
+  font-weight:700;
+  text-transform:uppercase;
+  letter-spacing:.05em;
+  padding:2px 7px;
+  border-radius:999px;
+  background:var(--surface);
+  color:var(--accent-deep);
+  margin-right:6px;
+  vertical-align:1px;
+}
+.item-actions{display:flex;flex-wrap:wrap;gap:4px;align-items:center}
+.item-actions button{padding:4px 8px;min-height:34px;border-radius:8px;font-size:13px;font-weight:700;color:var(--muted);background:var(--paper)}
+.item-actions button:hover{background:var(--surface);color:var(--ink)}
+.voice-bar{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.voice-bar button{padding:4px 10px;min-height:32px;border-radius:999px;font-size:12px;font-weight:700;background:var(--surface);color:var(--ink)}
+.voice-bar button.rec-on{background:var(--accent);color:#FFFDF9}
+
+.filter-pills{display:flex;gap:8px;overflow:auto;padding:4px 0 8px;scrollbar-width:none}
+.filter-pills::-webkit-scrollbar{display:none}
+.filter-pills button{
+  flex-shrink:0;
+  min-height:36px;
+  padding:6px 14px;
+  border-radius:999px;
+  font-size:14px;
+  font-weight:700;
+  background:var(--surface);
+  color:var(--muted);
+}
+.filter-pills button.active{background:var(--ink);color:#FFFDF9}
+
+.rename-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px}
+
+/* DO LINES — warm cream notebook */
+#lines{background:var(--paper)}
+.step-pills{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:16px 0 12px}
+.step-pills i{height:6px;border-radius:999px;background:var(--surface-2);transition:background-color .25s}
+.step-pills i.done{background:var(--pine)}
+.step-pills i.now{background:var(--accent)}
+#sheet{margin-top:8px}
+#stepno{font-size:14px;font-weight:700;color:var(--accent-deep)}
+#prompt{font-size:clamp(26px,7.5vw,40px);font-weight:700;line-height:1.14;margin:6px 0 16px;overflow-wrap:break-word;user-select:none;-webkit-user-select:none}
+.notebook-wrap{
+  border-radius:16px;
+  overflow:hidden;
+  border:1px solid #E5D6BE;
+  box-shadow:var(--shadow-md);
+  background:#FFFBF2;
+}
+#l-text{
+  display:block;
+  width:100%;
+  border:0!important;
+  border-radius:0!important;
+  padding:0 14px 0 46px!important;
+  font-size:20px!important;
+  line-height:44px!important;
+  min-height:132px;
+  resize:none;
+  color:var(--ink);
+  background:
+    linear-gradient(90deg,transparent 33px,#D96B43 33px,#D96B43 35px,transparent 35px),
+    repeating-linear-gradient(#FFFBF2 0 42px,#E8DAC5 42px 44px)!important;
+}
+#l-text:focus{outline:none}
+#match-bar{height:4px;background:var(--surface);overflow:hidden}
+#match-fill{height:100%;width:0;background:var(--pine);transition:width .18s ease}
+#hint{min-height:38px;padding:10px 0;color:var(--accent-deep);font-size:15px;font-weight:600}
+.pick-row{display:flex;gap:8px;align-items:center;margin-top:14px}
+.pick-row select{flex:1}
+
+/* MY WEEK */
+#big{font-size:clamp(28px,8.5vw,46px);font-weight:700;line-height:1.08;letter-spacing:-.02em;margin-top:18px}
+#weekmore{margin-top:8px;color:var(--muted);font-size:16px}
+.stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:18px}
+.stat-card{
+  background:var(--card-bg);
+  border:1px solid var(--line);
+  border-radius:16px;
+  padding:14px 16px;
+  box-shadow:var(--shadow-sm);
+}
+.stat-card b{display:block;font-size:28px;line-height:1.1;color:var(--ink)}
+.stat-card span{font-size:13px;color:var(--muted);font-weight:600}
+.strip14{display:grid;grid-template-columns:repeat(14,1fr);gap:5px;margin-top:10px}
+.strip14 i{
+  display:block;
+  height:28px;
+  border-radius:7px;
+  background:var(--surface);
+  position:relative;
+}
+.strip14 i.l1{background:#F0C28A}
+.strip14 i.l2{background:#E08A5B}
+.strip14 i.l3{background:#C84B31}
+.strip14 i.today{outline:2px solid var(--ink);outline-offset:1px}
+.bar{display:grid;grid-template-columns:92px minmax(0,1fr) 28px;gap:10px;align-items:center;min-height:34px;font-size:15px}
+.bar .track{background:var(--surface);border-radius:999px;height:14px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:999px;background:var(--pine);transition:width .35s ease}
+.bar b{text-align:right;font-size:14px;color:var(--muted)}
+#whybars .bar{grid-template-columns:148px minmax(0,1fr) 28px}
+#whybars i{background:var(--accent)}
+
+/* Range slider */
+input[type="range"]{width:100%;accent-color:var(--accent);height:32px;cursor:pointer}
+
+/* Toast */
+#msg{
+  position:fixed;
+  left:16px;
+  right:16px;
+  bottom:max(18px,env(safe-area-inset-bottom));
+  max-width:520px;
+  margin-inline:auto;
+  background:var(--ink);
+  color:#FFFDF9;
+  border-radius:16px;
+  padding:10px 16px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+  min-height:52px;
+  z-index:20;
+  box-shadow:0 12px 32px rgba(44,34,30,.28);
+}
+#msg button{font-weight:700;color:var(--gold);min-height:36px;padding:0 6px}
+
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 
-<style>
-#home{height:100%;display:flex;flex-direction:column}
-#home header{padding:24px 20px 18px}
-#home header p{margin-top:6px}
-#bands{flex:1;display:flex;flex-direction:column;overflow:auto}
-#bands button{flex:1 0 76px;text-align:left;padding:8px 20px;font-size:clamp(27px,8vw,40px);font-weight:700;line-height:1}
-#home footer{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 20px}
-#home footer button{font-size:16px;text-decoration:underline;text-underline-offset:4px;padding:0}
-</style>
 <main id="home">
-  <header><div class="top"><h1>Who are you?</h1><button class="snd"></button></div><p id="tally"></p></header>
-  <button id="install" class="solid" style="margin:0 20px 16px;background:#2347a5" hidden>Install Five cards on this phone</button>
-  <button id="first" class="solid" style="margin:0 20px 16px" hidden>Restore my cards from a backup</button>
+  <header>
+    <div class="top"><h1>Who are you?</h1><button class="snd"></button></div>
+    <p id="tally"></p>
+  </header>
+  <div id="plan-banner" hidden><small>Today’s commitment</small><span id="plan-text"></span></div>
+  <button id="install" class="solid" style="margin:0 20px 12px;background:#2B4A8B" hidden>Install Five cards on this phone</button>
+  <button id="first" class="solid" style="margin:0 20px 12px" hidden>Restore my cards from a backup</button>
   <div id="bands"></div>
-  <footer><button id="openlines">Do lines</button><button id="openproofs">Proofs</button><button id="openweek">My week</button><button id="openlib">My cards</button></footer>
+  <footer>
+    <button id="openlines">
+      <svg viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+      <span>Do lines</span>
+    </button>
+    <button id="openproofs">
+      <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+      <span>Proofs</span>
+    </button>
+    <button id="openweek">
+      <svg viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="M7 16v-4"/><path d="M12 16V8"/><path d="M17 16v-6"/></svg>
+      <span>My week</span>
+    </button>
+    <button id="openlib">
+      <svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M7 10h10"/><path d="M7 14h6"/></svg>
+      <span>My cards</span>
+    </button>
+  </footer>
 </main>
 
-<style>
-#run{height:100%;overflow-y:auto;scroll-snap-type:y mandatory;overscroll-behavior:contain;scrollbar-width:none}
-.card{height:100%;scroll-snap-align:start;scroll-snap-stop:always;position:relative;overflow:hidden;display:flex;flex-direction:column;padding:20px 24px 28px;touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-.card>*{position:relative}
-.card .fill{position:absolute;inset:0;background:currentColor;opacity:.17;transform:scaleY(0);transform-origin:bottom;transition:transform .3s}
-.card.holding .fill{transform:scaleY(1);transition:transform 3s linear}.card.held .fill{transform:scaleY(1)}
-.top{display:flex;justify-content:space-between;align-items:center}
-.top button{padding:0 0 0 20px}
-.say{margin:auto 0;font-size:clamp(34px,10.5vw,60px);font-weight:700;line-height:1.08;overflow-wrap:break-word;max-width:16em}
-.say.long{font-size:clamp(26px,7.5vw,42px)}
-.proof{font-size:18px;margin-bottom:24px;max-width:34em}
-.hold{align-self:stretch;border:2px solid currentColor;border-radius:14px;min-height:60px;font-weight:700;touch-action:pan-y}
-.end .hold+.hold{margin-top:12px}.end .hold.main{background:#fff;color:#17202a;border-color:#fff}
-.end .swap{align-self:flex-start;text-decoration:underline;text-underline-offset:4px;padding:0;margin-bottom:20px}
-#bye{height:100%;display:flex;flex-direction:column;justify-content:center;padding:24px}
-#bye h2{font-size:clamp(44px,14vw,84px);line-height:1}
-#bye p{margin-top:20px;font-size:20px}#bye button{align-self:flex-start;margin-top:36px;padding:0;text-decoration:underline;text-underline-offset:4px}
-</style>
-<style>
-#why{height:100%;display:flex;flex-direction:column;padding:20px 24px 28px}
-#why h2{font-size:clamp(34px,10.5vw,60px);line-height:1.05;margin:auto 0 24px}
-#why .hold{margin-top:10px;text-align:left;padding:0 18px}
-.hear{align-self:flex-start;text-decoration:underline;text-underline-offset:4px;padding:0;margin-bottom:12px}
-</style>
-<main id="why" hidden><div class="top"><span>One tap first</span><button id="closewhy">Close</button></div><h2>What were you after?</h2><div id="whys" style="display:grid"></div></main>
-<main id="run" hidden></main>
-<main id="bye" class="discipline" hidden><h2>Put the phone down.</h2><p id="byedo"></p><p id="byecount"></p><button id="again">Back to start</button></main>
+<main id="why" hidden>
+  <div class="top"><span>One tap first</span><button class="snd" style="margin-left:auto"></button><button id="closewhy" class="top-close">Close</button></div>
+  <h2>What were you after?</h2>
+  <div id="whys"></div>
+</main>
 
-<style>
-.page{height:100%;overflow:auto;padding:16px 20px 48px}
-.page>*{max-width:680px;margin-inline:auto}
-.page form{display:grid;gap:12px;background:#ffc93c;border-radius:16px;padding:18px;margin-block:16px 28px}
-.page label{display:grid;gap:4px}
-.page input,.page select,.page textarea{width:100%;border:0;border-radius:10px;background:#fff;padding:11px 12px;font-size:17px;min-height:46px}
-.page .row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.page h2{font-size:22px;border-radius:10px;padding:8px 14px;margin-top:24px}
-.page .item{display:flex;gap:8px;align-items:center;padding:8px 0 8px 14px;border-bottom:1px solid #d9dcdf}
-.page .item div{flex:1;overflow-wrap:anywhere}.page .item small{display:block;font-size:14px;color:#52606d}
-.page .item button{padding:0 8px;text-decoration:underline;text-underline-offset:3px;font-size:15px}
-.do{background:#e3e6e8;color:#17202a}
-#msg{position:fixed;left:16px;right:16px;bottom:16px;background:#17202a;color:#fff;border-radius:12px;padding:8px 16px;display:flex;justify-content:space-between;align-items:center;min-height:52px;z-index:2;border:1px solid #fff}
-#msg button{font-weight:700;color:#ffc93c}
-</style>
+<main id="run" hidden></main>
+
+<main id="bye" class="discipline" hidden>
+  <h2>Put the phone down.</h2>
+  <p id="byedo"></p>
+  <p id="byecount"></p>
+  <button id="again">Back to start</button>
+</main>
+
 <main id="lib" class="page" hidden>
-  <div class="top"><h1>My cards</h1><button id="closelib">Close</button></div>
-  <form id="form">
-    <label>Your words<textarea id="f-text" rows="3" maxlength="180" required placeholder="Something you can honestly believe"></textarea></label>
-    <label>Goes in<select id="f-set"></select></label>
-    <label id="prooflabel"><span id="prooftext">A time you proved it (optional)</span><input id="f-proof" maxlength="160"></label>
-    <div class="row"><button class="solid" id="save">Add card</button><button type="button" id="cancel" hidden>Cancel</button></div>
+  <div class="top"><h1>My cards</h1><button id="closelib" class="top-close">Close</button></div>
+
+  <form id="form" class="card-panel">
+    <label class="field">Your words
+      <textarea id="f-text" rows="3" maxlength="180" required placeholder="Something you can honestly believe"></textarea>
+    </label>
+    <label class="field">Goes in
+      <select id="f-set"></select>
+    </label>
+    <label class="field" id="prooflabel">
+      <span id="prooftext">A time you proved it (optional)</span>
+      <input id="f-proof" maxlength="160">
+    </label>
+    <label class="switch-row" id="core-row" style="padding:4px 0;border:0">
+      <span class="switch-copy"><b>Core headline card</b><small>Featured first in your Morning mix</small></span>
+      <input type="checkbox" class="toggle" id="f-core">
+    </label>
+    <div class="row">
+      <button class="solid" id="save">Add card</button>
+      <button type="button" class="soft-btn" id="cancel" hidden>Cancel</button>
+    </div>
   </form>
+
+  <div class="section-title">Your library</div>
+  <div class="filter-pills" id="filters"></div>
   <div id="list"></div>
-  <h2 class="do">Sound</h2>
-  <label style="margin-block:10px" for="vol">Volume. Use headphones to hear the beat.</label>
-  <input type="range" id="vol" min="0.1" max="1" step="0.05" style="padding:0;accent-color:#17202a">
-  <div class="row"><button type="button" class="link" id="trysound">Play for ten seconds</button></div>
-  <h2 class="do">Backup</h2>
-  <p style="margin-block:10px" id="lastbackup"></p>
-  <div class="row"><button class="solid" id="backup">Save backup</button><button class="link" id="restore">Restore backup</button></div>
-  <p style="margin-top:10px;font-size:15px">Everything lives on this phone. Restoring adds what’s in the file and replaces matching items.</p>
+
+  <div class="section-title">432 Hz Positive Energy Audio</div>
+  <div class="card-panel">
+    <label class="field">Soundscape
+      <select id="sound-mode">
+        <option value="alpha">432 Hz Positive Energy (Alpha 10 Hz)</option>
+        <option value="theta">432 Hz Deep Confidence (Theta 6 Hz)</option>
+        <option value="uplift">432 Hz Morning Uplift (High Alpha 12 Hz)</option>
+        <option value="pad">432 Hz Warm Sanctuary (Phone Speakers)</option>
+      </select>
+    </label>
+    <label class="field" style="margin-top:14px" for="vol">Volume <small style="font-weight:500">(use headphones for binaural beats)</small>
+      <input type="range" id="vol" min="0.1" max="1" step="0.05">
+    </label>
+    <div style="margin-top:6px">
+      <label class="switch-row">
+        <span class="switch-copy"><b>Crystal harp shimmer</b><small>Gentle 432 Hz generative plucks over the pad</small></span>
+        <input type="checkbox" class="toggle" id="melody-toggle">
+      </label>
+      <label class="switch-row">
+        <span class="switch-copy"><b>Hold &amp; completion chimes</b><small>Rising 432 Hz harmonic swell and crystal bells</small></span>
+        <input type="checkbox" class="toggle" id="chime-toggle">
+      </label>
+    </div>
+    <div class="row" style="margin-top:14px">
+      <button type="button" class="solid" id="trysound">Preview sound</button>
+    </div>
+  </div>
+
+  <div class="section-title">Friction &amp; Set Names</div>
+  <div class="card-panel">
+    <label class="switch-row" style="padding-top:0">
+      <span class="switch-copy"><b>Strict friction mode</b><small>Unlock each next card only after holding for 3 seconds</small></span>
+      <input type="checkbox" class="toggle" id="strict-toggle">
+    </label>
+    <div style="margin-top:14px">
+      <p style="font-size:14px;font-weight:700;color:var(--muted);margin-bottom:8px">Rename your 4 identity sets</p>
+      <div class="rename-grid" id="rename-grid"></div>
+    </div>
+  </div>
+
+  <div class="section-title">Backup</div>
+  <div class="card-panel">
+    <p id="lastbackup" style="font-size:15px;color:var(--muted);margin-bottom:12px"></p>
+    <div class="row">
+      <button class="solid" id="backup">Save backup</button>
+      <button class="soft-btn" id="restore">Restore backup</button>
+    </div>
+    <p style="margin-top:12px;font-size:14px;color:var(--muted)">Everything lives on this phone. Compatible with your Five cards JSON backup format.</p>
+  </div>
 </main>
 <input type="file" id="backupfile" accept=".json,application/json" hidden>
-<style>
-#lines{background:#fff}
-#sheet{margin-top:20px}
-#sheet .step{color:#52606d}
-#prompt{font-size:clamp(28px,8vw,44px);font-weight:700;line-height:1.12;margin:6px 0 18px;overflow-wrap:break-word;user-select:none;-webkit-user-select:none}
-.page #l-text{display:block;border-radius:0;padding:0 8px 0 44px;font-size:21px;line-height:44px;min-height:132px;resize:none;background:linear-gradient(90deg,transparent 33px,#f0603a 33px,#f0603a 35px,transparent 35px),repeating-linear-gradient(#fff 0 42px,#a9bbe6 42px 44px);outline-offset:2px}
-#hint{min-height:52px;padding:10px 0;color:#a32c0c}
-#pickline{margin-top:16px}#l-pick{border:2px solid #17202a!important}
-.link{text-decoration:underline;text-underline-offset:4px;padding:0}
-</style>
+
 <main id="lines" class="page" hidden>
-  <div class="top"><h1>Do lines</h1><button class="snd" style="margin-left:auto"></button><button id="closelines">Close</button></div>
-  <label id="pickline">Statement<select id="l-pick"></select></label>
-  <form id="sheet" style="display:block;background:none;padding:0">
-    <p class="step" id="stepno"></p><p id="prompt"></p>
-    <textarea id="l-text" rows="3" maxlength="200" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" aria-labelledby="prompt"></textarea>
+  <div class="top">
+    <h1>Do lines</h1>
+    <button class="snd" style="margin-left:auto"></button>
+    <button id="closelines" class="top-close">Close</button>
+  </div>
+  <div class="pick-row">
+    <select id="l-pick" aria-label="Choose statement"></select>
+    <button type="button" class="soft-btn" id="l-rand">Random</button>
+  </div>
+  <div class="step-pills" id="step-pills"><i></i><i></i><i></i><i></i><i></i></div>
+  <form id="sheet">
+    <p id="stepno"></p>
+    <p id="prompt"></p>
+    <div class="notebook-wrap">
+      <textarea id="l-text" rows="3" maxlength="200" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false" aria-labelledby="prompt"></textarea>
+      <div id="match-bar"><div id="match-fill"></div></div>
+    </div>
     <p id="hint" role="status"></p>
-    <div class="row"><button class="solid" id="l-next">Next line</button><button type="button" class="link" id="peek">Show me again</button></div>
+    <div class="row">
+      <button class="solid" id="l-next">Next line</button>
+      <button type="button" class="soft-btn" id="peek">Show me again</button>
+    </div>
   </form>
 </main>
+
 <main id="proofs" class="page" hidden>
-  <div class="top"><h1>Proofs</h1><button id="closeproofs">Close</button></div>
-  <form id="pform">
-    <label>What did you do?<textarea id="p-text" rows="2" maxlength="160" required placeholder="One win, however small"></textarea></label>
-    <label>It backs up<select id="p-set"></select></label>
+  <div class="top"><h1>Proofs</h1><button id="closeproofs" class="top-close">Close</button></div>
+  <form id="pform" class="card-panel">
+    <label class="field">What did you do?
+      <textarea id="p-text" rows="2" maxlength="160" required placeholder="One win, however small"></textarea>
+    </label>
+    <label class="field">It backs up
+      <select id="p-set"></select>
+    </label>
     <div class="row"><button class="solid">Save proof</button></div>
   </form>
-  <div id="plist"></div>
+  <div id="plist" class="group-list"></div>
 </main>
-<style>
-#week h2{padding:0;margin:32px 0 8px}
-#big{font-size:clamp(30px,9vw,52px);font-weight:700;line-height:1.08;margin-top:24px}
-.bar{display:grid;grid-template-columns:86px minmax(0,1fr) 28px;gap:10px;align-items:center;min-height:36px}
-.bar i{display:block;height:22px;border-radius:5px;background:#125b6b}.bar b{text-align:right}
-#whybars .bar{grid-template-columns:150px minmax(0,1fr) 28px}#whybars i{background:#f0603a}
-</style>
+
 <main id="week" class="page" hidden>
-  <div class="top"><h1>My week</h1><button id="closeweek">Close</button></div>
-  <p id="big"></p><p id="weekmore" style="margin-top:10px"></p>
-  <h2>Scrolls stopped</h2><div id="daybars"></div>
-  <h2>What you were after</h2><div id="whybars"></div>
-  <h2>Proofs you collected</h2><div id="weekproofs"></div>
+  <div class="top"><h1>My week</h1><button id="closeweek" class="top-close">Close</button></div>
+  <p id="big"></p>
+  <p id="weekmore"></p>
+  <div class="stats-grid" id="week-stats"></div>
+  <div class="section-title">Last 14 days</div>
+  <div class="card-panel" style="margin-top:8px">
+    <div class="strip14" id="strip14"></div>
+    <p style="font-size:13px;color:var(--muted);margin-top:10px">Darker warm blocks mean more scrolls stopped that day.</p>
+  </div>
+  <div class="section-title">Scrolls stopped (7 days)</div>
+  <div class="card-panel" style="margin-top:8px" id="daybars"></div>
+  <div class="section-title">What you were after</div>
+  <div class="card-panel" style="margin-top:8px" id="whybars"></div>
+  <div class="section-title">Proofs you collected</div>
+  <div class="group-list" id="weekproofs"></div>
 </main>
+
 <input type="file" id="voicefile" accept="audio/*" hidden>
 <div id="msg" role="status" hidden><span></span><button id="undo">Undo</button></div>
 
-<script src="store.js"></script>
-<script src="sound.js"></script>
+<script src="store.js?v=4"></script>
+
+<script src="sound.js?v=4"></script>
+
 <script>
 {
 const $=i=>document.getElementById(i);
-const SETS={engineer:'Work',strong:'Strong',runner:'Runner',languages:'Languages',do:'Small actions'},MIX={morning:'Morning',evening:'Evening'},FOUR=['engineer','strong','runner','languages'];
-// Used only until the saved library loads, or if it can't be reached
-const SPARE=[['engineer','I can solve problems I’ve never seen before.'],['strong','I can do hard things and stay calm.'],['runner','I get out of the door.'],['languages','I get better every time I speak.'],['do','Take ten slow breaths']].map(([set,text],i)=>({id:'spare'+i,set,text,core:set!=='do'}));
-const held={},mem={get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return held[k]??null}},set(k,v){held[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
-let cards=mem.get('cards2')||[],days=mem.get('days')||{},db=null,live=false,proofLog=mem.get('proofs')||[],voices={},chain=Promise.resolve(),L=null,player=null,rec=null,voiceFor=null,edit=null,gone=null,action='',timer=0,msgT=0,busy=false;
+const SETS={engineer:'Work',strong:'Strong',runner:'Runner',languages:'Languages',do:'Small actions'};
+const MIX={morning:'Morning',evening:'Evening'};
+const FOUR=['engineer','strong','runner','languages'];
+const SPARE=[
+  ['engineer','I can solve problems I’ve never seen before.'],
+  ['strong','I can do hard things and stay calm.'],
+  ['runner','I get out of the door.'],
+  ['languages','I get better every time I speak.'],
+  ['do','Take ten slow breaths']
+].map(([set,text],i)=>({id:'spare'+i,set,text,core:set!=='do'}));
+
+const held={},mem={
+  get(k){try{return JSON.parse(localStorage.getItem(k))}catch{return held[k]??null}},
+  set(k,v){held[k]=v;try{localStorage.setItem(k,JSON.stringify(v))}catch{}}
+};
+
+let cards=mem.get('cards2')||[],days=mem.get('days')||{},proofLog=mem.get('proofs')||[];
+let db=null,live=false,voices={},chain=Promise.resolve();
+let L=null,player=null,rec=null,recTick=0,voiceFor=null,edit=null,gone=null,action='',timer=0,msgT=0,busy=false;
+let activeFilter='all',trying=false;
+
 const pool=()=>cards.length?cards:SPARE;
-const today=(d=new Date())=>{return [d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-')};
+const today=(d=new Date())=>[d.getFullYear(),d.getMonth()+1,d.getDate()].map(n=>String(n).padStart(2,'0')).join('-');
 const el=(tag,cls,text)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(text!=null)e.textContent=text;return e};
-const VIEWS=['home','why','run','bye','lib','lines','proofs','week'],WHY={bored:'Bored',tired:'Tired',stressed:'Stressed',avoiding:'Avoiding something',chose:'Nothing, I chose this'};
-// The sound follows the session: off on the closing screen, while recording and when the app is out of sight
-let trying=false;
-const tune=()=>{const want=!!mem.get('sound');for(const b of document.querySelectorAll('.snd')){b.textContent=want?'Sound on':'Sound off';b.setAttribute('aria-pressed',want)}
-  Sound.set(!document.hidden&&!rec&&!!navigator.userActivation?.hasBeenActive&&(trying||(want&&['home','why','run','lines'].includes(view()))));Sound.wake()};
+const VIEWS=['home','why','run','bye','lib','lines','proofs','week'];
+const WHY={bored:'Bored',tired:'Tired',stressed:'Stressed',avoiding:'Avoiding something',chose:'Nothing, I chose this'};
+
+const isStrict=()=>mem.get('strict')!==false; // on by default
+const tune=()=>{
+  const want=!!mem.get('sound');
+  for(const b of document.querySelectorAll('.snd')){
+    b.textContent=want?'Sound on':'Sound off';
+    b.setAttribute('aria-pressed',want);
+  }
+  Sound.setMuted(!want);
+  const canPlay=!document.hidden&&!rec&&!!navigator.userActivation?.hasBeenActive;
+  Sound.set(canPlay&&(trying||(want&&['home','why','run','lines'].includes(view()))));
+  Sound.wake();
+  $('trysound').textContent=trying?'Stop preview':'Preview sound';
+};
 const flip=()=>{mem.set('sound',!mem.get('sound'));tune()};
-const show=v=>{trying=false;player?.pause();Sound.duck(false);clearTimeout(timer);for(const i of VIEWS)$(i).hidden=i!==v;if(v==='home'){home();if(history.state==='in')history.back()}else if(history.state!=='in')history.pushState('in','');tune()};
-window.addEventListener('popstate',()=>{if(view()!=='home')show('home')});
 const view=()=>VIEWS.find(i=>!$(i).hidden);
+const show=v=>{
+  trying=false;
+  Sound.stopHold();
+  player?.pause();
+  Sound.duck(false);
+  clearTimeout(timer);
+  for(const i of VIEWS)$(i).hidden=i!==v;
+  if(v==='home'){home();if(history.state==='in')history.back()}
+  else if(history.state!=='in')history.pushState('in','');
+  tune();
+};
+window.addEventListener('popstate',()=>{if(view()!=='home')show('home')});
 const newId=p=>p+Date.now().toString(36);
 let dbUp;const dbReady=new Promise(r=>dbUp=r);
-// Change today's record on screen at once, then in the database, one write at a time
-const bump=f=>{const k=today();days={...days,[k]:f(days[k]||{})};mem.set('days',days);
-  chain=chain.then(async()=>{const d=await dbReady;if(!d)return;const ref=d.doc('days/'+k),q=await ref.get();if(!q.exists&&q.metadata?.fromCache)throw 0;await ref.set(f(q.exists?q.data():{}))}).catch(()=>say('Couldn’t save that count.'))};
-const addProof=async(text,set)=>{const d=await dbReady;if(!d)throw 0;await d.doc('proofs/'+newId('p')).set({text,set,date:today()})};
+
+const bump=f=>{
+  const k=today();
+  days={...days,[k]:f(days[k]||{})};
+  mem.set('days',days);
+  chain=chain.then(async()=>{
+    const d=await dbReady;if(!d)return;
+    const ref=d.doc('days/'+k),q=await ref.get();
+    if(!q.exists&&q.metadata?.fromCache)throw 0;
+    await ref.set(f(q.exists?q.data():{}));
+  }).catch(()=>say('Couldn’t save that count.'));
+};
+const addProof=async(text,set)=>{
+  const d=await dbReady;if(!d)throw 0;
+  await d.doc('proofs/'+newId('p')).set({text,set,date:today()});
+};
 const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 const extra=c=>c.note||(c.proof?'Proof: '+c.proof:'');
-const backing=c=>{const own=extra(c);if(own)return own;const l=proofLog.filter(p=>p.set===c.set);return l.length?'Proof: '+l[Math.floor(Math.random()*l.length)].text:''};
+const backing=c=>{
+  const own=extra(c);if(own)return own;
+  const l=proofLog.filter(p=>p.set===c.set);
+  return l.length?'Proof: '+l[Math.floor(Math.random()*l.length)].text:'';
+};
 const total=()=>Object.values(days).reduce((n,d)=>n+(d.stopped||0),0);
-const say=(t,undo)=>{$('msg').firstElementChild.textContent=t;$('undo').hidden=!undo;$('msg').hidden=false;clearTimeout(msgT);msgT=setTimeout(()=>$('msg').hidden=true,6000)};
+const say=(t,undo)=>{
+  $('msg').firstElementChild.textContent=t;
+  $('undo').hidden=!undo;
+  $('msg').hidden=false;
+  clearTimeout(msgT);
+  msgT=setTimeout(()=>$('msg').hidden=true,6000);
+};
 
 function home(){
-  const h=new Date().getHours(),keys=[...(h>=4&&h<11?['morning']:h>=17||h<4?['evening']:[]),...FOUR];
-  $('bands').replaceChildren(...keys.map(k=>{const b=el('button',k,SETS[k]||MIX[k]);b.onclick=()=>MIX[k]?start(k):ask(k);return b}));
+  const h=new Date().getHours();
+  const keys=[...(h>=4&&h<11?['morning']:h>=17||h<4?['evening']:[]),...FOUR];
+  const chev='<svg class="band-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>';
+  $('bands').replaceChildren(...keys.map(k=>{
+    const b=el('button','band-btn '+k);
+    const meta=el('span','band-meta');
+    meta.append(el('span','band-title',SETS[k]||MIX[k]));
+    const subText=k==='morning'?'Core headlines for the day':k==='evening'?'Supporting cards to wind down':(pool().filter(c=>c.set===k).length+' cards');
+    meta.append(el('span','band-sub',subText));
+    b.append(meta);
+    b.insertAdjacentHTML('beforeend',chev);
+    b.onclick=()=>MIX[k]?start(k):ask(k);
+    return b;
+  }));
   $('first').hidden=!live||cards.length>0;
-  const n=days[today()]?.stopped||0;$('tally').textContent='Five cards, then you’re done. '+(n?n+(n===1?' scroll':' scrolls')+' stopped today.':'');
+  const todayRec=days[today()]||{};
+  const n=todayRec.stopped||0;
+  $('tally').textContent='Five cards, then you’re done. '+(n?n+(n===1?' scroll':' scrolls')+' stopped today.':'');
+  if(todayRec.plan){
+    $('plan-text').textContent=todayRec.plan;
+    $('plan-banner').hidden=false;
+  }else{
+    $('plan-banner').hidden=true;
+  }
 }
+
 function ask(set){
   $('why').className=set;
-  $('whys').replaceChildren(...Object.entries(WHY).map(([k,t])=>{const b=el('button','hold',t);b.onclick=()=>{bump(d=>({...d,why:{...d.why,[k]:(d.why?.[k]||0)+1}}));start(set)};return b}));
+  $('whys').replaceChildren(...Object.entries(WHY).map(([k,t])=>{
+    const b=el('button','why-btn',t);
+    b.onclick=()=>{bump(d=>({...d,why:{...d.why,[k]:(d.why?.[k]||0)+1}}));start(set)};
+    return b;
+  }));
   show('why');
 }
+
 function start(set){
   const all=shuffle(pool().filter(c=>c.set!=='do'));
   let pick;
-  // Morning opens with each headline statement; evening takes one supporting card from each set
-  if(MIX[set]){const first=FOUR.map(k=>all.find(c=>c.set===k&&!!c.core===(set==='morning'))||all.find(c=>c.set===k)).filter(Boolean);pick=[...first,...all.filter(c=>!first.includes(c))].slice(0,5)}
-  else{const own=all.filter(c=>c.set===set);pick=[...own.filter(c=>c.core),...own.filter(c=>!c.core)].slice(0,5)}
+  if(MIX[set]){
+    const first=FOUR.map(k=>all.find(c=>c.set===k&&!!c.core===(set==='morning'))||all.find(c=>c.set===k)).filter(Boolean);
+    pick=[...first,...all.filter(c=>!first.includes(c))].slice(0,5);
+  }else{
+    const own=all.filter(c=>c.set===set);
+    pick=[...own.filter(c=>c.core),...own.filter(c=>!c.core)].slice(0,5);
+  }
   if(!pick.length){openLib();if(SETS[set])$('f-set').value=set;proofs();say('No cards here yet. Add your first.');return}
+
+  const strict=isStrict();
   const run=$('run');
-  run.replaceChildren(...pick.map((c,i)=>{
-    const s=el('section','card '+c.set),top=el('div','top'),x=el('button','','Close'),snd=el('button','snd'),b=el('button','hold','Say it aloud and hold');snd.style.marginLeft='auto';snd.onclick=flip;
-    x.onclick=()=>show('home');
-    top.append(el('span','',(i+1)+' of '+pick.length),snd,x);
-    s.append(el('div','fill'),top,el('p','say'+(c.text.length>70?' long':''),c.text));
-    const back=backing(c);if(back)s.append(el('p','proof',back));
-    let hear=null;if(voices[c.id]){hear=el('button','hear','Hear my voice');hear.onclick=()=>play(c.id);s.append(hear)}
-    s.append(b);
-    const go=()=>{if(s.classList.contains('held')||s.classList.contains('holding'))return;s.classList.add('holding');b.textContent='Keep holding';clearTimeout(timer);
-      timer=setTimeout(()=>{s.classList.replace('holding','held');b.textContent='Swipe up';try{navigator.vibrate?.(30)}catch{}},3000)};
-    const stop=()=>{if(!s.classList.contains('holding'))return;clearTimeout(timer);s.classList.remove('holding');b.textContent='Say it aloud and hold'};
-    s.onpointerdown=e=>{if(!x.contains(e.target)&&!snd.contains(e.target)&&!hear?.contains(e.target))go()};
-    s.onpointerup=s.onpointercancel=s.onpointerleave=stop;
+  const sections=[];
+
+  pick.forEach((c,i)=>{
+    const s=el('section','card '+c.set);
+    if(strict&&i>0)s.hidden=true;
+
+    const top=el('div','top');
+    const dots=el('div','dots');
+    for(let d=0;d<pick.length;d++){
+      const dot=el('i',d===i?'on':(d<i?'done':''));
+      dots.append(dot);
+    }
+    const snd=el('button','snd');snd.style.marginLeft='auto';snd.onclick=flip;
+    const x=el('button','top-close','Close');x.onclick=()=>show('home');
+    top.append(dots,snd,x);
+
+    const sayEl=el('p','say'+(c.text.length>70?' long':''),c.text);
+
+    // Proof callout
+    const back=backing(c);
+    let proofBox=null;
+    if(back){
+      proofBox=el('div','proof-box');
+      const isNote=!!c.note;
+      proofBox.append(el('div','proof-label',isNote?'Note':'Evidence'),el('div','proof-text',back.replace(/^Proof:\s*/,'')));
+    }
+
+    // Secondary actions row (voice + inline proof)
+    const actionsRow=el('div','proof-actions');
+    let hear=null;
+    if(voices[c.id]){
+      hear=el('button','chip-btn','Hear my voice');
+      hear.onclick=()=>play(c.id);
+      actionsRow.append(hear);
+    }
+    const addPBtn=el('button','chip-btn','+ Add proof');
+    actionsRow.append(addPBtn);
+
+    const inlineForm=el('form','inline-proof');
+    inlineForm.hidden=true;
+    const pInp=el('input');pInp.placeholder='One quick win that backs this up…';pInp.maxLength=160;
+    const pSave=el('button','','Save');
+    inlineForm.append(pInp,pSave);
+    addPBtn.onclick=()=>{
+      inlineForm.hidden=!inlineForm.hidden;
+      if(!inlineForm.hidden)pInp.focus();
+    };
+    inlineForm.onsubmit=async e=>{
+      e.preventDefault();
+      const txt=pInp.value.trim();if(!txt)return;
+      try{
+        await addProof(txt,c.set);
+        pInp.value='';inlineForm.hidden=true;
+        if(!proofBox||c.note){
+          proofBox=el('div','proof-box');
+          proofBox.append(el('div','proof-label','Evidence'),el('div','proof-text',txt));
+          s.insertBefore(proofBox,actionsRow);
+        }else{
+          proofBox.lastElementChild.textContent=txt;
+        }
+        say('Proof saved');
+      }catch{say('Couldn’t save that proof.')}
+    };
+
+    const b=el('button','hold');
+    const bf=el('div','bar-fill');
+    const bt=el('span','','Say it aloud and hold');
+    b.append(bf,bt);
+
+    s.append(el('div','fill'),top,sayEl);
+    if(proofBox)s.append(proofBox);
+    s.append(actionsRow,inlineForm,b);
+
+    let startX=0,startY=0,holdingFromBtn=false;
+    const go=()=>{
+      if(s.classList.contains('held')||s.classList.contains('holding'))return;
+      s.classList.add('holding');
+      bt.textContent='Keep holding…';
+      Sound.startHold();
+      clearTimeout(timer);
+      timer=setTimeout(()=>{
+        s.classList.replace('holding','held');
+        bt.textContent='Swipe up or tap to continue';
+        Sound.unlockChime();
+        try{navigator.vibrate?.(35)}catch{}
+        const next=s.nextElementSibling;
+        if(next&&next.hidden)next.hidden=false;
+      },3000);
+    };
+    const stop=()=>{
+      if(!s.classList.contains('holding'))return;
+      clearTimeout(timer);
+      s.classList.remove('holding');
+      bt.textContent='Say it aloud and hold';
+      Sound.stopHold();
+    };
+
+    // Hardened touch-hold: button has touch-action:none; card body tolerates 18px drift
+    const ignoreTarget=t=>x.contains(t)||snd.contains(t)||actionsRow.contains(t)||inlineForm.contains(t);
+    s.onpointerdown=e=>{
+      if(ignoreTarget(e.target))return;
+      startX=e.clientX;startY=e.clientY;
+      holdingFromBtn=b.contains(e.target);
+      go();
+    };
+    s.onpointermove=e=>{
+      if(!s.classList.contains('holding')||holdingFromBtn)return;
+      if(Math.hypot(e.clientX-startX,e.clientY-startY)>18)stop();
+    };
+    s.onpointerup=s.onpointercancel=stop;
     s.oncontextmenu=e=>e.preventDefault();
-    let ready=false;
-    b.onpointerdown=()=>{ready=s.classList.contains('held')};
-    b.onclick=()=>{if(ready)s.nextElementSibling.scrollIntoView({behavior:'smooth'});ready=false};
-    b.onkeydown=e=>{if(e.key===' '||e.key==='Enter'){e.preventDefault();if(s.classList.contains('held')){if(!e.repeat){const n=s.nextElementSibling;n.scrollIntoView();n.querySelector('.hold').focus({preventScroll:true})}}else go()}};
+
+    let readyTap=false;
+    b.onpointerdown=()=>{readyTap=s.classList.contains('held')};
+    b.onclick=()=>{
+      if(readyTap){
+        const next=s.nextElementSibling;
+        if(next){next.hidden=false;next.scrollIntoView({behavior:'smooth'})}
+      }
+      readyTap=false;
+    };
+    b.onkeydown=e=>{
+      if(e.key===' '||e.key==='Enter'){
+        e.preventDefault();
+        if(s.classList.contains('held')){
+          if(!e.repeat){
+            const n=s.nextElementSibling;
+            if(n){n.hidden=false;n.scrollIntoView();n.querySelector('.hold')?.focus({preventScroll:true})}
+          }
+        }else go();
+      }
+    };
     b.onkeyup=b.onblur=stop;
-    return s;
-  }),ending(set));
-  show('run');run.scrollTop=0;
-  // Counted here, so a session you leave halfway isn't hidden from the week
+    sections.push(s);
+  });
+
+  const endSec=ending(set);
+  if(strict)endSec.hidden=true;
+  sections.push(endSec);
+
+  run.replaceChildren(...sections);
+  show('run');
+  run.scrollTop=0;
   bump(d=>({...d,opened:(d.opened||0)+1}));
 }
+
 function ending(set){
-  const s=el('section','card end discipline'),top=el('div','top'),t=el('p','say'),swap=el('button','swap','Something else'),yes=el('button','hold main','Phone down, doing it'),no=el('button','hold','Carry on to my phone');
-  let list=shuffle(pool().filter(c=>c.set==='do')),i=0;if(!list.length)list=SPARE.filter(c=>c.set==='do');
-  const draw=()=>{action=list[i%list.length].text;t.textContent=action;t.classList.toggle('long',action.length>45)};draw();
-  swap.hidden=list.length<2;swap.onclick=()=>{i++;draw()};
-  yes.onclick=()=>finish(true);no.onclick=()=>finish(false);
-  top.append(el('span','','Now one small thing'));s.append(top,t,swap,yes,no);return s;
-}
-function bye(text){$('byedo').textContent=text;const n=days[today()]?.stopped||0,a=total();$('byecount').textContent=n+(n===1?' scroll':' scrolls')+' stopped today, '+a+' in all.';show('bye')}
-function finish(stopped){
-  if(stopped)bump(d=>({...d,stopped:(d.stopped||0)+1}));
-  if(stopped)bye(action);else show('home');
+  const s=el('section','card end discipline');
+  const top=el('div','top');
+  const t=el('p','say');
+  const swap=el('button','chip-btn swap','Something else');
+  const yes=el('button','hold main');yes.append(el('span','','Phone down, doing it'));
+  const no=el('button','hold');no.append(el('span','','Carry on to my phone'));
+  let list=shuffle(pool().filter(c=>c.set==='do')),i=0;
+  if(!list.length)list=SPARE.filter(c=>c.set==='do');
+  const draw=()=>{action=list[i%list.length].text;t.textContent=action;t.classList.toggle('long',action.length>45)};
+  draw();
+  swap.hidden=list.length<2;
+  swap.onclick=()=>{i++;draw()};
+  yes.onclick=()=>finish(true);
+  no.onclick=()=>finish(false);
+  top.append(el('span','','Now one small thing'));
+  s.append(top,t,swap,yes,no);
+  return s;
 }
 
-// Voice: short clips kept with the cards
-function play(id){player?.pause();player=new Audio(voices[id]);Sound.duck(true);player.onended=()=>Sound.duck(false);player.play().catch(()=>say('Couldn’t play that recording.'))}
+function bye(text){
+  $('byedo').textContent=text;
+  const n=days[today()]?.stopped||0,a=total();
+  $('byecount').textContent=n+(n===1?' scroll':' scrolls')+' stopped today · '+a+' in all.';
+  show('bye');
+}
+function finish(stopped){
+  if(stopped){
+    bump(d=>({...d,stopped:(d.stopped||0)+1}));
+    Sound.finishChime();
+    bye(action);
+  }else show('home');
+}
+
+// Voice: short clips on ANY affirmation card with live 10s countdown
+function play(id){
+  player?.pause();
+  player=new Audio(voices[id]);
+  Sound.duck(true);
+  player.onended=()=>Sound.duck(false);
+  player.play().catch(()=>{Sound.duck(false);say('Couldn’t play that recording.')});
+}
 async function saveVoice(id,blob){
   if(blob.size>200000)return say('That recording is too long. Keep it under about ten seconds.');
   const src=await new Promise((ok,no)=>{const f=new FileReader();f.onload=()=>ok(f.result);f.onerror=no;f.readAsDataURL(blob)});
   if(!db)return say('Your library isn’t connected, so the recording wasn’t saved.');
-  try{await db.doc('voices/'+id).set({src});say('Your voice is on that card')}catch{say('Couldn’t save that recording.')}
+  try{await db.doc('voices/'+id).set({src});say('Your voice is on that card')}
+  catch{say('Couldn’t save that recording.')}
 }
 async function record(id,b){
   if(rec){rec.stop();return}
   let stream;
   try{stream=await navigator.mediaDevices.getUserMedia({audio:true});rec=new MediaRecorder(stream,{audioBitsPerSecond:24000})}
-  catch{stream?.getTracks().forEach(t=>t.stop());rec=null;return say('The microphone isn’t available here. Allow it for this app in your phone’s settings, or use “Add file”.')}
-  const bits=[],stop=setTimeout(()=>rec?.stop(),10000);
+  catch{stream?.getTracks().forEach(t=>t.stop());rec=null;return say('Microphone unavailable. Allow it in your browser settings, or use “Add file”.')}
+  const bits=[];
+  let left=10;
+  b.classList.add('rec-on');
+  b.textContent='Stop ('+left+'s)';
+  recTick=setInterval(()=>{left--;if(left>0)b.textContent='Stop ('+left+'s)';else rec?.stop()},1000);
   rec.ondataavailable=e=>bits.push(e.data);
-  rec.onstop=()=>{clearTimeout(stop);stream.getTracks().forEach(t=>t.stop());const type=rec.mimeType;rec=null;b.textContent='Record';saveVoice(id,new Blob(bits,{type}))};
-  rec.start();b.textContent='Stop recording';tune();
+  rec.onstop=()=>{
+    clearInterval(recTick);
+    stream.getTracks().forEach(t=>t.stop());
+    const type=rec.mimeType;
+    rec=null;
+    b.classList.remove('rec-on');
+    b.textContent='Record';
+    tune();
+    saveVoice(id,new Blob(bits,{type}));
+  };
+  rec.start();
+  tune();
 }
 $('voicefile').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f&&voiceFor)saveVoice(voiceFor,f)};
 
 // Do lines
 const norm=t=>t.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const lineCards=()=>pool().filter(c=>c.set!=='do').sort((a,b)=>(!!b.core-!!a.core)||FOUR.indexOf(a.set)-FOUR.indexOf(b.set));
-const gaps=t=>{const w=t.split(' '),n=Math.max(1,Math.round(w.length/3)),hide=new Set(shuffle(w.map((_,i)=>i).filter(i=>norm(w[i]).length>2)).slice(0,n));return w.map((x,i)=>hide.has(i)?x.replace(/[\p{L}\p{M}\p{N}’'-]+/gu,'____'):x).join(' ')};
-function openLines(){
-  const all=lineCards();$('l-pick').replaceChildren(...all.map(c=>{const o=el('option','',c.text);o.value=c.id;return o}));
-  const c=(L&&all.find(x=>x.id===L.id))||all[Math.floor(Math.random()*Math.min(4,all.length))];
-  if(!c){openLib();return say('Add a card first, then do lines with it.')}
-  if(L?.id!==c.id||!L.gap)L={id:c.id,step:1,gap:gaps(c.text),text:c.text,set:c.set,note:c.note||''};
-  $('l-pick').value=c.id;show('lines');line();
+const gaps=t=>{
+  const w=t.split(' '),n=Math.max(1,Math.round(w.length/3));
+  const hide=new Set(shuffle(w.map((_,i)=>i).filter(i=>norm(w[i]).length>2)).slice(0,n));
+  return w.map((x,i)=>hide.has(i)?x.replace(/[\p{L}\p{M}\p{N}’'-]+/gu,'____'):x).join(' ');
+};
+function openLines(forceId){
+  const all=lineCards();
+  if(!all.length){openLib();return say('Add a card first, then do lines with it.')}
+  const pickEl=$('l-pick');
+  pickEl.replaceChildren(...FOUR.map(k=>{
+    const grp=el('optgroup');grp.label=SETS[k];
+    all.filter(c=>c.set===k).forEach(c=>{const o=el('option','',c.text);o.value=c.id;grp.append(o)});
+    return grp;
+  }).filter(g=>g.children.length));
+  const targetId=forceId||(L&&all.find(x=>x.id===L.id)?L.id:all[Math.floor(Math.random()*Math.min(4,all.length))].id);
+  const c=all.find(x=>x.id===targetId)||all[0];
+  if(!L||L.id!==c.id||!L.gap)L={id:c.id,step:1,gap:gaps(c.text),text:c.text,set:c.set,note:c.note||''};
+  pickEl.value=c.id;
+  show('lines');
+  line();
+}
+function updateMatch(){
+  if(!L||L.step>=4){$('match-fill').style.width='0%';return}
+  const target=norm(L.text).split(' ').filter(Boolean);
+  const typed=norm($('l-text').value).split(' ').filter(Boolean);
+  let ok=0;
+  for(let i=0;i<Math.min(typed.length,target.length);i++){if(typed[i]===target[i])ok++}
+  $('match-fill').style.width=Math.round((ok/Math.max(1,target.length))*100)+'%';
 }
 function line(){
   const bare=L.text.replace(/[.!?]+$/,'');
-  $('stepno').textContent='Line '+L.step+' of 5: '+['copy it','fill the gaps, writing the whole line','now from memory',L.note?'back it up':'give a reason','make it count today'][L.step-1];
+  [...$('step-pills').children].forEach((p,idx)=>{
+    p.className=idx+1<L.step?'done':(idx+1===L.step?'now':'');
+  });
+  $('stepno').textContent='Line '+L.step+' of 5 · '+['copy it','fill the gaps, writing the whole line','now from memory',L.note?'back it up':'give a reason','make it count today'][L.step-1];
   $('prompt').textContent=[L.text,L.gap,'Write the whole line.',L.note?'A time I used it:':bare+' because…','So today I will…'][L.step-1];
-  $('l-text').value='';$('hint').textContent=L.step===1&&L.note?L.note:'';$('peek').hidden=L.step!==2&&L.step!==3;$('l-next').textContent=L.step===5?'Finish':'Next line';
+  $('l-text').value='';
+  $('match-fill').style.width='0%';
+  $('hint').textContent=L.step===1&&L.note?L.note:'';
+  $('peek').hidden=L.step!==2&&L.step!==3;
+  $('l-next').textContent=L.step===5?'Finish':'Next line';
 }
-$('l-pick').onchange=e=>{L={id:e.target.value};openLines()};
+$('l-pick').onchange=e=>{L=null;openLines(e.target.value)};
+$('l-rand').onclick=()=>{
+  const all=lineCards().filter(c=>!L||c.id!==L.id);
+  if(!all.length)return;
+  L=null;openLines(all[Math.floor(Math.random()*all.length)].id);
+};
 $('peek').onclick=()=>{$('hint').textContent=L.text};
-$('l-text').onpaste=$('l-text').ondrop=e=>{if(L.step<4){e.preventDefault();$('hint').textContent='Type this one yourself. That’s the point.'}};
+$('l-text').oninput=updateMatch;
+$('l-text').onpaste=$('l-text').ondrop=e=>{if(L&&L.step<4){e.preventDefault();$('hint').textContent='Type this one yourself. That’s the point.'}};
 $('l-text').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing){e.preventDefault();$('sheet').requestSubmit()}};
-$('sheet').onsubmit=async e=>{e.preventDefault();if(busy)return;const t=$('l-text').value.trim();
+$('sheet').onsubmit=async e=>{
+  e.preventDefault();if(busy||!L)return;
+  const t=$('l-text').value.trim();
   if(!t){$('hint').textContent='Write something first.';return}
   if(L.step<4){
     const said=/\. ./.test(L.note)?L.note.split('. ')[0]:'';
-    if(norm(t)!==norm(L.text)&&(!said||norm(t)!==norm(said))){$('hint').textContent='Not quite. Check it word by word, or tap “Show me again”.';if(L.step===1)$('hint').textContent='Not quite. Check it word by word.';return}
+    if(norm(t)!==norm(L.text)&&(!said||norm(t)!==norm(said))){
+      $('hint').textContent=L.step===1?'Not quite. Check it word by word.':'Not quite. Check it word by word, or tap “Show me again”.';
+      return;
+    }
   }
-  if(L.step===4){busy=true;try{await addProof(t.replace(/^because\s+/i,'').replace(/^./,x=>x.toUpperCase()),L.set)}catch{say('Couldn’t save that to your proofs, but carry on.')}busy=false}
-  if(L.step===5){bump(d=>({...d,lines:(d.lines||0)+1,plan:t}));L=null;$('l-text').value='';bye('Today I will '+t.replace(/^(so )?(today )?I will\s+/i,''));return}
+  if(L.step===4){
+    busy=true;
+    try{await addProof(t.replace(/^because\s+/i,'').replace(/^./,x=>x.toUpperCase()),L.set)}
+    catch{say('Couldn’t save that to your proofs, but carry on.')}
+    busy=false;
+  }
+  if(L.step===5){
+    const cleanPlan='Today I will '+t.replace(/^(so )?(today )?I will\s+/i,'');
+    bump(d=>({...d,lines:(d.lines||0)+1,plan:cleanPlan}));
+    Sound.finishChime();
+    L=null;$('l-text').value='';
+    bye(cleanPlan);
+    return;
+  }
+  Sound.stepTick();
   L.step++;line();$('l-text').focus();
 };
 
 // Proofs
-const proofRow=(p,del)=>{const r=el('div','item'),d=el('div','',p.text);d.append(el('small','',SETS[p.set]+', '+new Date(p.date+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})));r.append(d);
-  if(del){const x=el('button','','Delete');x.onclick=()=>remove('proofs',p,'Proof deleted');r.append(x)}return r};
-function proofsList(){$('plist').replaceChildren(...(proofLog.length?proofLog.map(p=>proofRow(p,true)):[el('p','','Nothing here yet. Save one win, however small, and it will start showing under your statements.')]))}
-$('pform').onsubmit=async e=>{e.preventDefault();const t=$('p-text').value.trim();if(!t||busy)return;busy=true;
-  try{await addProof(t,$('p-set').value);$('p-text').value='';say('Proof saved')}catch{say('Couldn’t save. Your words are still here.')}busy=false};
+const proofRow=(p,del)=>{
+  const r=el('div','item'),d=el('div','item-main',p.text);
+  d.append(el('small','',SETS[p.set]+' · '+new Date(p.date+'T12:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'})));
+  r.append(d);
+  if(del){
+    const acts=el('div','item-actions');
+    const x=el('button','','Delete');x.onclick=()=>remove('proofs',p,'Proof deleted');
+    acts.append(x);r.append(acts);
+  }
+  return r;
+};
+function proofsList(){
+  $('plist').replaceChildren(...(proofLog.length?proofLog.map(p=>proofRow(p,true)):[el('div','item','Nothing here yet. Save one win, however small, and it will start showing under your statements.')]));
+}
+$('pform').onsubmit=async e=>{
+  e.preventDefault();const t=$('p-text').value.trim();if(!t||busy)return;
+  busy=true;
+  try{await addProof(t,$('p-set').value);$('p-text').value='';say('Proof saved')}
+  catch{say('Couldn’t save. Your words are still here.')}
+  busy=false;
+};
 
-// Week: today and the six days before it
+// Week dashboard
+function calcStreak(){
+  let s=0;const d=new Date();
+  for(let i=0;i<365;i++){
+    const k=today(d);
+    const rec=days[k];
+    if(rec&&((rec.stopped||0)>0||(rec.lines||0)>0))s++;
+    else if(i>0)break;
+    d.setDate(d.getDate()-1);
+  }
+  return s;
+}
 function week(){
-  const keys=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d}),rows=keys.map(d=>({name:d.toLocaleDateString('en-GB',{weekday:'long'}),k:today(d)})).map(x=>({...x,...days[x.k]}));
+  const keys=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+  const rows=keys.map(d=>({name:d.toLocaleDateString('en-GB',{weekday:'long'}),k:today(d)})).map(x=>({...x,...days[x.k]}));
   const sum=f=>rows.reduce((n,d)=>n+(d[f]||0),0),opened=sum('opened'),stopped=sum('stopped'),lines=sum('lines'),why={};
   for(const d of rows)for(const k in d.why||{})if(WHY[k])why[k]=(why[k]||0)+d.why[k];
-  const bars=(l,max)=>l.map(([t,n])=>{const b=el('div','bar'),w=el('div'),i=el('i');i.style.width=(max?n/max*100:0)+'%';w.append(i);b.append(el('span','',t),w,el('b','',n));return b});
-  const top=Object.entries(why).filter(([k])=>k!=='chose').sort((a,b)=>b[1]-a[1]),tie=top.length>1&&top[0][1]===top[1][1];
+  const bars=(l,max)=>l.map(([t,n])=>{
+    const b=el('div','bar'),w=el('div','track'),i=el('i');
+    i.style.width=(max?n/max*100:0)+'%';
+    w.append(i);
+    b.append(el('span','',t),w,el('b','',n));
+    return b;
+  });
+  const top=Object.entries(why).filter(([k])=>k!=='chose').sort((a,b)=>b[1]-a[1]);
+  const tie=top.length>1&&top[0][1]===top[1][1];
   $('big').textContent=opened?'You stopped '+stopped+' of '+opened+(opened===1?' scroll.':' scrolls.'):'No sessions in the last seven days yet.';
-  $('weekmore').textContent=[top.length?(tie?'No single trigger stands out yet.':'Your most common trigger is '+{bored:'boredom',tired:'tiredness',stressed:'stress',avoiding:'avoiding something'}[top[0][0]]+'.'):'',lines?'You did lines '+(lines===1?'once.':lines+' times.'):''].filter(Boolean).join(' ');
-  $('daybars').replaceChildren(...bars(rows.map(d=>[d.name,d.stopped||0]),Math.max(...rows.map(d=>d.stopped||0))));
+  $('weekmore').textContent=[
+    top.length?(tie?'No single trigger stands out yet.':'Your most common trigger is '+{bored:'boredom',tired:'tiredness',stressed:'stress',avoiding:'avoiding something'}[top[0][0]]+'.'):'',
+    lines?'You did lines '+(lines===1?'once.':lines+' times.'):''
+  ].filter(Boolean).join(' ');
+
+  // 4 stat cards
+  const streak=calcStreak();
+  const stats=[
+    [streak+(streak===1?' day':' days'),'Current streak'],
+    [total(),'All-time stopped'],
+    [proofLog.length,'Proofs logged'],
+    [lines,'Lines this week']
+  ];
+  $('week-stats').replaceChildren(...stats.map(([v,lbl])=>{
+    const c=el('div','stat-card');c.append(el('b','',v),el('span','',lbl));return c;
+  }));
+
+  // 14-day strip
+  const strip=$('strip14');
+  const cells=[];
+  for(let i=13;i>=0;i--){
+    const d=new Date();d.setDate(d.getDate()-i);
+    const k=today(d);const n=days[k]?.stopped||0;
+    const cls=(n>=4?'l3':n>=2?'l2':n>=1?'l1':'')+(i===0?' today':'');
+    const c=el('i',cls);
+    c.title=d.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+': '+n+' stopped';
+    cells.push(c);
+  }
+  strip.replaceChildren(...cells);
+
+  $('daybars').replaceChildren(...bars(rows.map(d=>[d.name,d.stopped||0]),Math.max(1,...rows.map(d=>d.stopped||0))));
   const w=Object.entries(why).sort((a,b)=>b[1]-a[1]);
   $('whybars').replaceChildren(...(w.length?bars(w.map(([k,n])=>[WHY[k],n]),w[0][1]):[el('p','','This fills in as you answer “What were you after?”')]));
   const from=rows[0].k,pl=proofLog.filter(p=>p.date>=from);
-  $('weekproofs').replaceChildren(...(pl.length?pl.map(p=>proofRow(p)):[el('p','','None this week yet.')]));
+  $('weekproofs').replaceChildren(...(pl.length?pl.map(p=>proofRow(p)):[el('div','item','None this week yet.')]));
 }
-async function remove(col,x,msg){if(!db)return say('Your library isn’t connected, so nothing was changed.');
-  try{await db.doc(col+'/'+x.id).delete();gone={col,x};say(msg,true)}catch{say('Couldn’t delete that.')}}
 
-function openLib(){show('lib');list();backupDate()}
-const backupDate=()=>{const d=mem.get('backup');$('lastbackup').textContent=d?'Last saved '+new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'.':'No backup saved from this phone yet.'};
-$('backup').onclick=()=>{if(!db)return say('Your library hasn’t loaded, so there’s nothing to save yet.');
-  const u=URL.createObjectURL(new Blob([JSON.stringify({app:'five-cards',version:1,docs:db.dump()},null,1)],{type:'application/json'})),a=el('a');
-  a.href=u;a.download='five-cards-backup-'+today()+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(u),30000);mem.set('backup',today());backupDate();say('Backup sent to your downloads')};
+async function remove(col,x,msg){
+  if(!db)return say('Your library isn’t connected, so nothing was changed.');
+  try{await db.doc(col+'/'+x.id).delete();gone={col,x};say(msg,true)}
+  catch{say('Couldn’t delete that.')}
+}
+
+// Library & settings
+function openLib(){show('lib');renderFilters();list();renderRenames();backupDate()}
+const backupDate=()=>{
+  const d=mem.get('backup');
+  $('lastbackup').textContent=d?'Last saved '+new Date(d+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+'.':'No backup saved from this phone yet.';
+};
+$('backup').onclick=()=>{
+  if(!db)return say('Your library hasn’t loaded yet.');
+  const u=URL.createObjectURL(new Blob([JSON.stringify({app:'five-cards',version:1,docs:db.dump()},null,1)],{type:'application/json'}));
+  const a=el('a');a.href=u;a.download='five-cards-backup-'+today()+'.json';a.click();
+  setTimeout(()=>URL.revokeObjectURL(u),30000);
+  mem.set('backup',today());backupDate();say('Backup sent to your downloads');
+};
 $('restore').onclick=$('first').onclick=()=>$('backupfile').click();
-$('backupfile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;
-  let docs;try{const b=JSON.parse(await f.text());if(b.app!=='five-cards'||!b.docs)throw 0;
-    docs=Object.fromEntries(Object.entries(b.docs).filter(([k,v])=>/^(cards|days|proofs|voices|settings)\/[\w-]+$/.test(k)&&v&&typeof v==='object'&&!Array.isArray(v)))}
-  catch{return say('That isn’t a Five cards backup.')}
-  try{const d=await dbReady;if(!d)throw 0;await d.load(docs);const n=Object.keys(docs).filter(k=>k.startsWith('cards/')).length;say(n+' cards restored')}catch{say('Couldn’t restore that backup.')}};
-function list(){
-  $('list').replaceChildren(...Object.keys(SETS).flatMap(k=>{
-    const rows=cards.filter(c=>c.set===k);
-    return [el('h2',k,SETS[k]+' ('+rows.length+')'),...rows.map(c=>{
-      const r=el('div','item'),d=el('div','',c.text),e=el('button','','Edit'),x=el('button','','Delete');
-      if(extra(c))d.append(el('small','',extra(c)));
-      e.onclick=()=>{fill(c);$('lib').scrollTop=0;$('f-text').focus()};
-      x.onclick=()=>{if(edit===c.id)fill();remove('cards',c,'Card deleted')};
-      if(c.core){const v=el('span'),a=el('button','','Record'),f=el('button','','Add file');v.style.display='block';a.onclick=()=>record(c.id,a);f.onclick=()=>{voiceFor=c.id;$('voicefile').click()};v.append(a,f);
-        if(voices[c.id]){const p=el('button','','Play'),z=el('button','','Remove voice');p.onclick=()=>play(c.id);z.onclick=()=>remove('voices',{id:c.id,src:voices[c.id]},'Recording removed');v.append(p,z)}d.append(v);v.firstChild.style.paddingLeft=0}
-      r.append(d,e,x);return r})];
+$('backupfile').onchange=async e=>{
+  const f=e.target.files[0];e.target.value='';if(!f)return;
+  let parsed;
+  try{
+    const b=JSON.parse(await f.text());
+    if(b.app!=='five-cards'||!b.docs)throw 0;
+    parsed=Object.fromEntries(Object.entries(b.docs).filter(([k,v])=>/^(cards|days|proofs|voices|settings)\/[\w-]+$/.test(k)&&v&&typeof v==='object'&&!Array.isArray(v)));
+  }catch{return say('That isn’t a Five cards backup.')}
+  try{
+    const d=await dbReady;if(!d)throw 0;
+    await d.load(parsed);
+    const n=Object.keys(parsed).filter(k=>k.startsWith('cards/')).length;
+    say(n+' cards restored');
+  }catch{say('Couldn’t restore that backup.')}
+};
+
+function renderFilters(){
+  const opts=[['all','All'],...Object.entries(SETS)];
+  $('filters').replaceChildren(...opts.map(([k,label])=>{
+    const b=el('button',activeFilter===k?'active':'',label);
+    b.onclick=()=>{activeFilter=k;renderFilters();list()};
+    return b;
   }));
 }
-function fill(c){edit=c?.id||null;$('f-text').value=c?.text||'';if(c)$('f-set').value=c.set;$('f-proof').value=c?.note||c?.proof||'';$('save').textContent=c?'Save changes':'Add card';$('cancel').hidden=!c;proofs()}
-const proofs=()=>{$('prooflabel').hidden=$('f-set').value==='do';$('prooftext').textContent=$('f-set').value==='languages'?'Meaning or pronunciation (optional)':'A time you proved it (optional)'};
-$('f-set').append(...Object.entries(SETS).map(([v,t])=>{const o=el('option','',t);o.value=v;return o}));$('f-set').value='engineer';
-$('f-set').onchange=proofs;$('cancel').onclick=()=>fill();
-$('form').onsubmit=async e=>{e.preventDefault();const text=$('f-text').value.trim();if(!text||busy)return;
+
+function renderRenames(){
+  $('rename-grid').replaceChildren(...FOUR.map(k=>{
+    const inp=el('input');
+    inp.value=SETS[k];
+    inp.maxLength=28;
+    inp.setAttribute('aria-label','Name for '+k);
+    inp.onchange=async()=>{
+      const val=inp.value.trim();if(!val){inp.value=SETS[k];return}
+      SETS[k]=val;
+      if(db){
+        const cur=Object.fromEntries(FOUR.map(x=>[x,SETS[x]]));
+        await db.doc('settings/names').set(cur);
+      }
+      say('Set name updated');
+    };
+    return inp;
+  }));
+}
+
+function list(){
+  const keys=activeFilter==='all'?Object.keys(SETS):[activeFilter];
+  $('list').replaceChildren(...keys.flatMap(k=>{
+    const rows=cards.filter(c=>c.set===k);
+    const hdr=el('div','set-header '+(k==='do'?'do-tag':k));
+    hdr.append(el('span','',SETS[k]),el('span','',rows.length));
+    const grp=el('div','group-list');
+    if(!rows.length){
+      grp.append(el('div','item','No cards in this set yet.'));
+    }else{
+      rows.forEach(c=>{
+        const r=el('div','item');
+        const main=el('div','item-main');
+        if(c.core)main.append(el('span','badge','Core'));
+        main.append(document.createTextNode(c.text));
+        if(extra(c))main.append(el('small','',extra(c)));
+        if(c.set!=='do'){
+          const v=el('div','voice-bar');
+          const a=el('button','','Record');a.onclick=()=>record(c.id,a);
+          const f=el('button','','Add file');f.onclick=()=>{voiceFor=c.id;$('voicefile').click()};
+          v.append(a,f);
+          if(voices[c.id]){
+            const p=el('button','','Play');p.onclick=()=>play(c.id);
+            const z=el('button','','Remove voice');z.onclick=()=>remove('voices',{id:c.id,src:voices[c.id]},'Recording removed');
+            v.append(p,z);
+          }
+          main.append(v);
+        }
+        const acts=el('div','item-actions');
+        const e=el('button','','Edit');e.onclick=()=>{fill(c);$('lib').scrollTop=0;$('f-text').focus()};
+        const x=el('button','','Delete');x.onclick=()=>{if(edit===c.id)fill();remove('cards',c,'Card deleted')};
+        acts.append(e,x);
+        r.append(main,acts);
+        grp.append(r);
+      });
+    }
+    return [hdr,grp];
+  }));
+}
+
+function fill(c){
+  edit=c?.id||null;
+  $('f-text').value=c?.text||'';
+  if(c)$('f-set').value=c.set;
+  $('f-proof').value=c?.note||c?.proof||'';
+  $('f-core').checked=!!c?.core;
+  $('save').textContent=c?'Save changes':'Add card';
+  $('cancel').hidden=!c;
+  proofs();
+}
+const proofs=()=>{
+  const isDo=$('f-set').value==='do';
+  $('prooflabel').hidden=isDo;
+  $('core-row').hidden=isDo;
+  $('prooftext').textContent=$('f-set').value==='languages'?'Meaning or pronunciation (optional)':'A time you proved it (optional)';
+};
+$('f-set').append(...Object.entries(SETS).map(([v,t])=>{const o=el('option','',t);o.value=v;return o}));
+$('f-set').value='engineer';
+$('f-set').onchange=proofs;
+$('cancel').onclick=()=>fill();
+$('form').onsubmit=async e=>{
+  e.preventDefault();
+  const text=$('f-text').value.trim();if(!text||busy)return;
   if(!db)return say('Your library isn’t connected yet. Try again in a moment.');
-  const c={text,set:$('f-set').value};const p=$('f-proof').value.trim();if(p&&c.set!=='do')c[c.set==='languages'?'note':'proof']=p;if(edit&&cards.find(x=>x.id===edit)?.core)c.core=true;
-  busy=true;try{const was=edit;await db.doc('cards/'+(edit||'c'+Date.now().toString(36))).set(c);fill();say(was?'Changes saved':'Card added')}catch{say('Couldn’t save. Your words are still here.')}busy=false};
-$('undo').onclick=async()=>{if(!gone||!db)return;const {col,x:{id,...c}}=gone;try{await db.doc(col+'/'+id).set(c);gone=null;say('Restored')}catch{say('Couldn’t restore that.',true)}};
+  const c={text,set:$('f-set').value};
+  const p=$('f-proof').value.trim();
+  if(p&&c.set!=='do')c[c.set==='languages'?'note':'proof']=p;
+  if($('f-core').checked&&c.set!=='do')c.core=true;
+  busy=true;
+  try{
+    const was=edit;
+    await db.doc('cards/'+(edit||'c'+Date.now().toString(36))).set(c);
+    fill();say(was?'Changes saved':'Card added');
+  }catch{say('Couldn’t save. Your words are still here.')}
+  busy=false;
+};
+$('undo').onclick=async()=>{
+  if(!gone||!db)return;
+  const {col,x:{id,...c}}=gone;
+  try{await db.doc(col+'/'+id).set(c);gone=null;say('Restored')}
+  catch{say('Couldn’t restore that.',true)}
+};
 $('p-set').append(...FOUR.map(k=>{const o=el('option','',SETS[k]);o.value=k;return o}));
-$('openlib').onclick=openLib;$('openlines').onclick=()=>openLines();$('openproofs').onclick=()=>{show('proofs');proofsList()};$('openweek').onclick=()=>{show('week');week()};
+
+// Navigation & controls
+$('openlib').onclick=openLib;
+$('openlines').onclick=()=>openLines();
+$('openproofs').onclick=()=>{show('proofs');proofsList()};
+$('openweek').onclick=()=>{show('week');week()};
 for(const i of['closelib','closelines','closeproofs','closeweek','closewhy','again'])$(i).onclick=()=>show('home');
-// Chrome offers this only in the browser, when the app isn't installed yet
+
+// Install prompt hook
 let offer=null;
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();offer=e;$('install').hidden=false});
 window.addEventListener('appinstalled',()=>{offer=null;$('install').hidden=true;say('Installed. Look for Five cards with your other apps.')});
 $('install').onclick=async()=>{if(!offer)return;const o=offer;offer=null;$('install').hidden=true;await o.prompt()};
+
+// Audio & preference bindings
 for(const b of document.querySelectorAll('.snd'))b.onclick=flip;
-$('vol').value=mem.get('volume')||.6;Sound.volume(+$('vol').value);$('vol').oninput=e=>{mem.set('volume',+e.target.value);Sound.volume(+e.target.value)};
-$('trysound').onclick=()=>{trying=true;tune();setTimeout(()=>{trying=false;tune()},10000)};
+const savedMode=mem.get('soundMode')||'alpha';
+$('sound-mode').value=savedMode;Sound.setMode(savedMode);
+$('sound-mode').onchange=e=>{mem.set('soundMode',e.target.value);Sound.setMode(e.target.value)};
+
+const savedVol=mem.get('volume')??0.65;
+$('vol').value=savedVol;Sound.volume(+savedVol);
+$('vol').oninput=e=>{mem.set('volume',+e.target.value);Sound.volume(+e.target.value)};
+
+const savedMelody=mem.get('melody')!==false;
+$('melody-toggle').checked=savedMelody;Sound.setMelody(savedMelody);
+$('melody-toggle').onchange=e=>{mem.set('melody',e.target.checked);Sound.setMelody(e.target.checked)};
+
+const savedChimes=mem.get('chimes')!==false;
+$('chime-toggle').checked=savedChimes;Sound.setChimes(savedChimes);
+$('chime-toggle').onchange=e=>{mem.set('chimes',e.target.checked);Sound.setChimes(e.target.checked)};
+
+$('strict-toggle').checked=isStrict();
+$('strict-toggle').onchange=e=>{mem.set('strict',e.target.checked);say(e.target.checked?'Strict friction enabled':'Strict friction off')};
+
+$('trysound').onclick=()=>{trying=!trying;tune()};
 document.addEventListener('click',()=>tune());
-document.addEventListener('visibilitychange',()=>{tune();if(!document.hidden&&(view()==='bye'||view()==='home'))show('home')});
+document.addEventListener('visibilitychange',()=>{
+  tune();
+  if(!document.hidden&&(view()==='bye'||view()==='home'))show('home');
+});
 
-const hot=window.claude?.hot;
-const boot=s=>{show('home');if(!s)return;
-  if(s.p){$('p-text').value=s.p[0];$('p-set').value=s.p[1]}
-  if(s.v==='lib'||s.lib){openLib();fill({id:s.edit,text:s.text,set:s.set,proof:s.proof});if(!s.edit){$('save').textContent='Add card';$('cancel').hidden=true}}
-  if(s.L)L=s.L;if(s.v==='lines'&&L){openLines();$('l-text').value=s.lt||''}
-  if(s.v==='proofs'||s.v==='week')$('open'+s.v).click()};
-hot?.snapshot?.(()=>({v:view(),L,lt:$('l-text').value,p:[$('p-text').value,$('p-set').value],edit,text:$('f-text').value,set:$('f-set').value,proof:$('f-proof').value}));
-hot?.ready?hot.ready(boot):boot(hot?.data);
-
+// Boot & DB subscriptions
+show('home');
 (async()=>{
   try{db=await window.claude?.use?.('db')||null}catch{}
-  dbUp(db);if(!db)return say('This browser isn’t letting the app save. Check you’re not in a private tab.');
-  db.collection('settings').onSnapshot(q=>{const names=q.docs.find(d=>d.id==='names')?.data()||{};
+  dbUp(db);
+  if(!db)return say('This browser isn’t letting the app save. Check you’re not in a private tab.');
+
+  db.collection('settings').onSnapshot(q=>{
+    const names=q.docs.find(d=>d.id==='names')?.data()||{};
     for(const k of FOUR)if(typeof names[k]==='string')SETS[k]=names[k];
-    for(const i of['f-set','p-set'])for(const o of $(i).options)o.textContent=SETS[o.value];if(view()==='home')home();if(view()==='lib'&&!rec)list()},()=>{});
+    for(const i of['f-set','p-set'])for(const o of $(i).options)o.textContent=SETS[o.value];
+    if(view()==='home')home();
+    if(view()==='lib'&&!rec){renderFilters();list();renderRenames()}
+  },()=>{});
+
   db.collection('proofs').onSnapshot(q=>{
     if(q.metadata?.fromCache&&!q.docs.length)return;
-    proofLog=q.docs.map(d=>({id:d.id,...d.data()})).filter(p=>typeof p.text==='string'&&SETS[p.set]&&/^\d{4}-\d\d-\d\d$/.test(p.date)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));mem.set('proofs',proofLog);
-    if(view()==='proofs')proofsList();if(view()==='week')week();
+    proofLog=q.docs.map(d=>({id:d.id,...d.data()}))
+      .filter(p=>typeof p.text==='string'&&SETS[p.set]&&/^\d{4}-\d\d-\d\d$/.test(p.date))
+      .sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+    mem.set('proofs',proofLog);
+    if(view()==='proofs')proofsList();
+    if(view()==='week')week();
   },()=>say('Couldn’t load your proofs.'));
-  db.collection('voices').onSnapshot(q=>{voices=Object.fromEntries(q.docs.map(d=>[d.id,d.data().src]).filter(([,v])=>/^data:(audio|video)\//.test(v)));if(view()==='lib'&&!rec)list()},()=>{});
+
+  db.collection('voices').onSnapshot(q=>{
+    voices=Object.fromEntries(q.docs.map(d=>[d.id,d.data().src]).filter(([,v])=>/^data:(audio|video)\//.test(v)));
+    if(view()==='lib'&&!rec)list();
+  },()=>{});
+
   db.collection('cards').onSnapshot(q=>{
     if(q.metadata?.fromCache&&!q.docs.length)return;
-    cards=q.docs.map(d=>({id:d.id,...d.data()})).filter(c=>typeof c.text==='string'&&SETS[c.set]);live=true;mem.set('cards2',cards);if(view()==='home')home();
+    cards=q.docs.map(d=>({id:d.id,...d.data()})).filter(c=>typeof c.text==='string'&&SETS[c.set]);
+    live=true;
+    mem.set('cards2',cards);
+    if(view()==='home')home();
     if(view()==='lib'&&!rec)list();
   },()=>say('Couldn’t load your cards. Showing the last ones saved here.'));
+
   db.collection('days').onSnapshot(q=>{
     if(q.metadata?.fromCache&&!q.docs.length)return;
-    days=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));mem.set('days',days);if(view()==='home')home();if(view()==='week')week();
+    days=Object.fromEntries(q.docs.map(d=>[d.id,d.data()]));
+    mem.set('days',days);
+    if(view()==='home')home();
+    if(view()==='week')week();
   },()=>{});
 })();
 }

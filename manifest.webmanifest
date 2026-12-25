@@ -1,2 +1,2 @@
-{"id":"./","name":"Five cards","short_name":"Five cards","description":"Five affirmations in place of a scroll.","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#ffffff","theme_color":"#17202a",
+{"id":"./","name":"Five cards","short_name":"Five cards","description":"Five affirmations in place of a scroll.","start_url":"./","scope":"./","display":"standalone","orientation":"portrait","background_color":"#FAF6F0","theme_color":"#FAF6F0",
 "icons":[{"src":"icons/icon-192.png","sizes":"192x192","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png"},{"src":"icons/icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}]}
