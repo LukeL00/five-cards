@@ -1727,5 +1727,17 @@ setTimeout(first,2000);
 })();
 }
 </script>
-<script>navigator.serviceWorker?.register('sw.js').catch(()=>{})</script>
+<script>
+// Load a new version as soon as it's ready, but never in the middle of a session or something being typed
+{
+const sw=navigator.serviceWorker;let due=false;
+const idle=()=>{const shown=id=>!document.getElementById(id).hidden,run=document.getElementById('run');
+  return (shown('home')||shown('bye')||(shown('run')&&run.scrollTop<5&&!run.querySelector('.holding,.held')))&&![...document.querySelectorAll('textarea,.inline-proof input')].some(e=>e.value.trim())};
+const swap=()=>{if(due&&idle()){due=false;location.reload()}};
+if(sw){
+  if(sw.controller)sw.addEventListener('controllerchange',()=>{due=true;swap()});
+  sw.register('sw.js',{updateViaCache:'none'}).then(r=>document.addEventListener('visibilitychange',()=>{if(!document.hidden){r.update().catch(()=>{});swap()}})).catch(()=>{});
+}
+}
+</script>
 </body></html>
