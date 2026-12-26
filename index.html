@@ -57,6 +57,7 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
 .morning{background:linear-gradient(145deg,#FAD2B8 0%,#FBE0C6 55%,#FCEBD5 100%);color:#2C221E}
 .evening{background:linear-gradient(145deg,#4A2B4C 0%,#643B64 55%,#7E4D75 100%);color:#FFFDF9}
 .discipline{background:linear-gradient(145deg,#2C221E 0%,#3E302A 55%,#4C3B34 100%);color:#FFFDF9}
+.execution{background:linear-gradient(145deg,#1E2934 0%,#2C3A48 55%,#3D4F60 100%);color:#FFFDF9}
 .success{background:linear-gradient(145deg,#6E4A0E 0%,#825A15 55%,#94691F 100%);color:#FFFDF9}
 .motivation{background:linear-gradient(145deg,#852A54 0%,#9A3764 55%,#AD4674 100%);color:#FFFDF9}
 .confidence{background:linear-gradient(145deg,#3A3878 0%,#4A488E 55%,#5C5AA3 100%);color:#FFFDF9}
@@ -827,12 +828,12 @@ input[type="range"]{width:100%;accent-color:var(--accent);height:32px;cursor:poi
 <script src="store.js?v=4"></script>
 
 <script src="sound.js?v=4"></script>
-<script src="bank.js?v=1"></script>
+<script src="bank.js?v=2"></script>
 
 <script>
 {
 const $=i=>document.getElementById(i);
-const SETS={engineer:'Work',strong:'Strong',runner:'Runner',languages:'Languages',success:'Success',motivation:'Motivation',confidence:'Confidence',calm:'Calm',growth:'Growth',do:'Small actions'};
+const SETS={engineer:'Work',strong:'Strong',runner:'Runner',languages:'Languages',execution:'Execution',success:'Success',motivation:'Motivation',confidence:'Confidence',calm:'Calm',growth:'Growth',do:'Small actions'};
 const MIX={all:'All affirmations',morning:'Morning',evening:'Evening'};
 const FOUR=['engineer','strong','runner','languages'];
 const ORDER=Object.keys(SETS).filter(k=>k!=='do');
@@ -1682,9 +1683,10 @@ setTimeout(first,2000);
   // Add the bank once. After that every line is an ordinary card, so edits and deletions stick.
   try{
     const mark=await db.doc('settings/bank').get();
-    if(!mark.exists){
+    const had=mark.exists?mark.data().v||1:0;
+    if(had<BANK_VERSION){
       const have=new Set(cards.map(c=>norm(c.text)));
-      await db.load({...Object.fromEntries(bankCards().filter(c=>!have.has(norm(c.text))).map(({id,...c})=>['cards/'+id,c])),'settings/bank':{v:1}});
+      await db.load({...Object.fromEntries(bankCards().filter(c=>(ADDED[c.set]||1)>had&&!have.has(norm(c.text))).map(({id,...c})=>['cards/'+id,c])),'settings/bank':{v:BANK_VERSION}});
     }
   }catch{say('Couldn’t add the new affirmations. They’ll be tried again next time.')}
   first();

@@ -1,5 +1,5 @@
 // Opens instantly from the cache, then fetches any newer version for next time.
-const CACHE='five-cards-v6',FILES=['./','store.js?v=4','sound.js?v=4','bank.js?v=1','manifest.webmanifest','fonts/gabarito-500.woff2','fonts/gabarito-700.woff2','fonts/gabarito-ext-500.woff2','fonts/gabarito-ext-700.woff2','icons/icon-192.png','icons/icon-512.png'];
+const CACHE='five-cards-v7',FILES=['./','store.js?v=4','sound.js?v=4','bank.js?v=2','manifest.webmanifest','fonts/gabarito-500.woff2','fonts/gabarito-700.woff2','fonts/gabarito-ext-500.woff2','fonts/gabarito-ext-700.woff2','icons/icon-192.png','icons/icon-512.png'];
 self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(FILES.map(f=>new Request(f,{cache:'reload'})))).then(()=>self.skipWaiting())));
 self.addEventListener('activate',e=>e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x.startsWith('five-cards-')&&x!==CACHE).map(x=>caches.delete(x)))).then(()=>self.clients.claim())));
 self.addEventListener('fetch',e=>{
