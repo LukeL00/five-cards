@@ -368,6 +368,8 @@ h1{font-size:32px;line-height:1.08;letter-spacing:-.02em}
 .end .hold+.hold{margin-top:12px}
 .end .hold.main{background:#FFFDF9;color:var(--ink);border-color:#FFFDF9;box-shadow:var(--shadow-md)}
 .card.end{overflow-y:auto}
+.end .chip-btn.go-on{background:#FFC93C;color:var(--ink);border-color:#FFC93C}
+.card.free .proof-box{margin-bottom:28px}
 .end .proof-actions{margin-bottom:14px}
 .end .q{font-size:15px;margin-bottom:8px;opacity:.9}
 .end .chip-btn[aria-pressed=true]{background:#FFFDF9;color:var(--ink)}
@@ -981,7 +983,38 @@ function ask(set){
   show('why');
 }
 
-function start(set,why,more){
+// Endless cards after the ending: swipe freely, no holding. Everything in the set is shown before a repeat.
+function feed(set,first,run,endSec){
+  const any=!!MIX[set],used=new Set(first.map(c=>c.id)),recent=[];
+  let queue=[],n=0;
+  const next=()=>{
+    if(!queue.length){
+      const all=shuffle(pool().filter(c=>c.set!=='do'&&(any||c.set===set))),seen=new Set(any?mem.get('seen')||[]:[]);
+      queue=all.filter(c=>!used.has(c.id)&&!seen.has(c.id));
+      if(!queue.length){used.clear();if(any)mem.set('seen',[]);queue=all.filter(c=>!recent.includes(c.id));if(!queue.length)queue=all}
+    }
+    const c=queue.shift();used.add(c.id);recent.push(c.id);if(recent.length>10)recent.shift();return c;
+  };
+  const card=c=>{
+    const s=el('section','card free '+c.set),top=el('div','top'),snd=el('button','snd'),x=el('button','top-close','Done');
+    snd.style.marginLeft='auto';snd.onclick=flip;x.onclick=()=>endSec.scrollIntoView();
+    top.append(el('span','',String(first.length+ ++n)),snd,x);
+    s.append(top,el('p','say'+(c.text.length>70?' long':''),c.text));
+    const back=backing(c);
+    if(back){const b=el('div','proof-box');b.append(el('div','proof-label',c.note?'Note':'Evidence'),el('div','proof-text',back.replace(/^Proof:\s*/,'')));s.append(b)}
+    s.cardId=c.id;return s;
+  };
+  const top=()=>{
+    if(endSec.hidden||!run.clientHeight)return;
+    const at=Math.round(run.scrollTop/run.clientHeight),id=run.children[at]?.cardId;
+    if(id&&any){const seen=mem.get('seen')||[];if(!seen.includes(id))mem.set('seen',[...seen,id])}
+    if(at>=run.children.length-4){run.append(...Array.from({length:8},()=>card(next())));tune()}
+  };
+  run.onscroll=top;
+  endSec.more=()=>{top();endSec.nextElementSibling?.scrollIntoView({behavior:'smooth'})};
+}
+
+function start(set,why){
   const all=shuffle(pool().filter(c=>c.set!=='do'));
   let pick;
   if(set==='all'){
@@ -1148,17 +1181,18 @@ function start(set,why,more){
   run.scrollTop=0;
   // Only an urge to scroll counts as one. Morning, Evening and "I chose this" count only if they end in phone down.
   // It is counted when the first card is held, so opening the app to log a proof isn't an urge
-  if(!more)session={day:today(),urge:(set==='all'||!MIX[set])&&why!=='chose',asked:!!why,counted:false};
+  session={day:today(),urge:(set==='all'||!MIX[set])&&why!=='chose',asked:!!why,counted:false};
   endSec.refresh();
+  feed(set,pick,run,endSec);
 }
 
 function ending(set){
   const s=el('section','card end discipline');
   const top=el('div','top');
   const t=el('p','say');
-  const swap=el('button','chip-btn','Something else'),five=el('button','chip-btn','Five more cards'),opts=el('div','proof-actions'),ask=el('div');
-  opts.append(swap,five);
-  five.onclick=()=>start('all',null,true);
+  const swap=el('button','chip-btn','Something else'),on=el('button','chip-btn go-on','Keep scrolling ↓'),opts=el('div','proof-actions'),ask=el('div');
+  opts.append(on,swap);
+  on.onclick=()=>s.more();
   // One question at a time: an unanswered earlier scroll first, then what set this one off
   s.refresh=()=>{
     const row=el('div','proof-actions');ask.replaceChildren();
